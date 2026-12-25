@@ -1,6 +1,8 @@
 # AudioOrbit Architecture
 
-**Version:** 0.5.4 (build 28) · **Updated:** 2026-09-02
+**Version:** 0.6.0 (build 30) · **Updated:** 2026-12-26
+
+> **Community fork note:** This fork adds universal playback-window anchoring (window-named anchors with CG surface identifiers for Chromium/Helium, Electron, Firefox and native multi-window apps; Safari keeps renderer-PID tracking), Simplified Chinese localization via `Localizable.xcstrings` / `InfoPlist.xcstrings`, and the ZQuant Workbench visual system. Sparkle and the upstream appcast are removed; updates are manual GitHub Releases. Section 8 below describes the upstream process and is retained for historical context.`
 **Scope:** This is the single architecture document for AudioOrbit. It supersedes ADR-001 and the performance budgets document.
 
 ---
@@ -20,7 +22,7 @@ window position (display) ──events / safety-net poll──▶ route decision
 ## 2. Layering
 
 AudioOrbit/
-├── App/        AppModel (route decision state machine), UpdateManager (Sparkle), status item controller
+├── App/        AppModel (route decision state machine), UpdateManager (community-build notice / releases link), status item controller
 ├── UI/         MenuBarView (popover), FeasibilityLabView (five Settings tabs), Onboarding
 ├── Domain/     Pure policy layer (side-effect free, unit-testable)
 ├── Platform/
@@ -157,7 +159,7 @@ Four association paths: same process, regular parent chain (≤8 levels), unique
 | NSWorkspace | **activeSpaceDidChangeNotification** (Space switches, fullscreen Spaces, Mission Control clicks — window frames do not move, so no AX event fires). A **trigger, not a judgment**: re-enumerate the tracked windows and run the selection check; the debounce absorbs the transition animation | window resync + selection check |
 | NSApplication.didBecomeActive | app activation | re-check accessibility permission |
 | CoreAudio process tap callbacks | per-route audio flow | health/clock analysis (real-time path: no allocation, no locks) |
-| Sparkle delegate | appcast loaded / update found / aborted | About-page status |
+| UpdateManager | community build notice only | About-page status |
 
 **Empirically calibrated:** the process-list property is notifying (afplay appearing/disappearing fires immediately), while the per-process kAudioProcessPropertyIsRunningOutput property is NOT notifying (its value changes but no notification fires) — so the process monitor listens only on the system table and re-reads the whole snapshot when the event arrives.
 
@@ -171,7 +173,7 @@ Not zero-polling. Exactly three polling loops remain, all deliberate:
 | Per-route health metrics | 1 s (only while a route runs) | buffer queue / clock drift monitoring; silence-suspend and silent-source migration counters |
 | Gain-ramp completion wait | 2 ms (single shot, ≤250 ms, only during route start/stop) | transient startup/switch wait |
 
-Every other Task.sleep is a one-shot timer (100 ms hardware coalescing, 150 ms AX debounce, follow-up reconcile series, vanish grace retries, commit retry) — timing, not polling. Sparkle's own scheduled background checks (daily by default) are third-party.
+Every other Task.sleep is a one-shot timer (100 ms hardware coalescing, 150 ms AX debounce, follow-up reconcile series, vanish grace retries, commit retry) — timing, not polling. The community fork runs no background update checks.
 
 ### 5.3 Energy budget and implementation
 
@@ -254,6 +256,8 @@ silent tap with a playing same-owner process:  route metrics → 3 s silence + e
 ---
 
 ## 8. Updates and distribution
+
+> **Community fork:** Sparkle is removed from the project (no SPM dependency, no feed/key in Info.plist). CI builds an ad-hoc signed app on every push and uploads the `AudioOrbit-macOS` artifact; `v*` tags publish it to GitHub Releases. The upstream notes below are kept for reference only.
 
 - **Sparkle 2.9.5** (SPM): SUFeedURL → the GitHub appcast tag asset; the EdDSA private key lives in the keychain (account ed25519) and the public key is embedded as SUPublicEDKey in Info.plist.
 - **CI (triggered by v* tags):** test → archive (Developer ID) → re-sign Sparkle's nested components (Updater.app / Autoupdate / Downloader.xpc / Installer.xpc) → notarize + staple → zip → generate appcast upload → create Release.
