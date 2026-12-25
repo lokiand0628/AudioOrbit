@@ -570,6 +570,82 @@ final class WindowDisplayPolicyTests: XCTestCase {
         ))
     }
 
+    func testPlaybackWindowAnchorAppliesToEveryAssociation() {
+        XCTAssertTrue(WindowRouteAffinityPolicy.anchorsPlaybackWindow(for: .sameProcess))
+        XCTAssertTrue(WindowRouteAffinityPolicy.anchorsPlaybackWindow(for: .parentApplication))
+        XCTAssertTrue(WindowRouteAffinityPolicy.anchorsPlaybackWindow(for: .matchingBundle))
+        XCTAssertTrue(WindowRouteAffinityPolicy.anchorsPlaybackWindow(for: .systemWebKitClient))
+        XCTAssertTrue(WindowRouteAffinityPolicy.prefersRendererAnchoring(
+            bundleIdentifier: "com.apple.Safari"
+        ))
+        XCTAssertFalse(WindowRouteAffinityPolicy.prefersRendererAnchoring(
+            bundleIdentifier: "net.imput.helium"
+        ))
+        XCTAssertFalse(WindowRouteAffinityPolicy.prefersRendererAnchoring(bundleIdentifier: nil))
+    }
+
+    func testWindowAnchorHoldsWhenAnotherWindowOfSameApplicationGainsFocus() {
+        let candidates = ["cg:11512", "cg:14190"]
+        // The playing window was seeded at playback start.
+        XCTAssertEqual(
+            WindowRouteAffinityPolicy.fallbackWindowAnchorTarget(
+                currentWindowIdentifier: nil,
+                selectedWindowIdentifier: "cg:14190",
+                candidateWindowIdentifiers: candidates
+            ),
+            "cg:14190"
+        )
+        // Clicking another Helium window changes focus/selection, but the
+        // anchored window must keep the route.
+        XCTAssertNil(
+            WindowRouteAffinityPolicy.fallbackWindowAnchorTarget(
+                currentWindowIdentifier: "cg:14190",
+                selectedWindowIdentifier: "cg:11512",
+                candidateWindowIdentifiers: candidates
+            )
+        )
+        // When the anchored window disappears, re-seed to the selected one.
+        XCTAssertEqual(
+            WindowRouteAffinityPolicy.fallbackWindowAnchorTarget(
+                currentWindowIdentifier: "cg:14190",
+                selectedWindowIdentifier: "cg:11512",
+                candidateWindowIdentifiers: ["cg:11512", "cg:20000"]
+            ),
+            "cg:11512"
+        )
+    }
+
+    func testWindowIdentifiersPreferUniqueCGSurfacesForNonSafariApps() {
+        let nonSafari = AccessibilityWindowDiscovery.resolvedWindowIdentifiers(
+            rawAXIdentifiers: ["_NS:31", "_NS:31", nil],
+            matchedSurfaceIdentifiers: ["cg:11", "cg:12", nil],
+            processPID: 42
+        )
+        XCTAssertEqual(nonSafari, ["cg:11", "cg:12", "ax:42:2"])
+
+        let safari = AccessibilityWindowDiscovery.resolvedWindowIdentifiers(
+            rawAXIdentifiers: [
+                "SafariWindow?IsSecure=true&UUID=AAA",
+                "SafariWindow?IsSecure=false&UUID=BBB",
+            ],
+            matchedSurfaceIdentifiers: ["cg:1", "cg:2"],
+            processPID: 43
+        )
+        XCTAssertEqual(safari, ["AAA", "BBB"])
+
+        let duplicatedWithoutSurfaces = AccessibilityWindowDiscovery
+            .resolvedWindowIdentifiers(
+                rawAXIdentifiers: [nil, "dup", "dup"],
+                matchedSurfaceIdentifiers: [nil, nil, nil],
+                processPID: 7
+            )
+        XCTAssertEqual(
+            duplicatedWithoutSurfaces,
+            ["ax:7:0", "dup", "ax:7:2"]
+        )
+        XCTAssertEqual(Set(duplicatedWithoutSurfaces).count, 3)
+    }
+
     private func display(
         _ uuid: String,
         name: String = "Display",

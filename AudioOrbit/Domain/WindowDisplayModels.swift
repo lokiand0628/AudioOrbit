@@ -298,8 +298,51 @@ enum WindowDisplayPolicy {
 }
 
 enum WindowRouteAffinityPolicy {
+    /// Helper-process routes only expose the owning application's windows,
+    /// so they must be pinned to an on-screen window from the start.
     static func pinsInitialWindow(for reason: ProcessWindowAssociationReason) -> Bool {
         reason != .sameProcess
+    }
+
+    /// Playback identity follows the window that started the playback
+    /// session for every application, not only helper processes. Without a
+    /// stable anchor, clicking another window of the same application (for
+    /// example a second Helium/Chromium window on another display) steals the
+    /// route because selection falls back to the focused window.
+    static func anchorsPlaybackWindow(for reason: ProcessWindowAssociationReason) -> Bool {
+        true
+    }
+
+    /// Safari exposes a per-window WebKit renderer identifier that is the
+    /// most accurate playback identity. Other applications (Chromium,
+    /// Electron, Firefox, native multi-window apps) do not, so their anchor
+    /// is the window itself and is seeded from the selected window even when
+    /// no renderer metadata is reported.
+    static func prefersRendererAnchoring(bundleIdentifier: String?) -> Bool {
+        guard let bundleIdentifier else { return false }
+        return bundleIdentifier.hasPrefix("com.apple.Safari")
+    }
+
+    /// Resolves the fallback window anchor for applications without a
+    /// per-window renderer identity.
+    ///
+    /// - An absent anchor is seeded from the window selected at playback
+    ///   start.
+    /// - A live anchor is held even when another window gains focus.
+    /// - An anchor whose window disappeared is re-seeded from the current
+    ///   selection on the next pass.
+    static func fallbackWindowAnchorTarget(
+        currentWindowIdentifier: String?,
+        selectedWindowIdentifier: String?,
+        candidateWindowIdentifiers: [String]
+    ) -> String? {
+        guard let selectedWindowIdentifier else { return nil }
+        guard let currentWindowIdentifier else { return selectedWindowIdentifier }
+        if !candidateWindowIdentifiers.isEmpty,
+           !candidateWindowIdentifiers.contains(currentWindowIdentifier) {
+            return selectedWindowIdentifier
+        }
+        return nil
     }
 
     static func beginsNewPlaybackSession(

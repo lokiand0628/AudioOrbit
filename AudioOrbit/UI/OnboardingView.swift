@@ -7,90 +7,70 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            LiquidGlassBackdrop()
+            ZQBackdrop()
 
-            VStack(spacing: 22) {
-                HStack(spacing: 18) {
-                    ZStack {
-                        Circle()
-                            .stroke(Color.accentColor.opacity(0.32), lineWidth: 1.5)
-                            .frame(width: 94, height: 94)
-                        Circle()
-                            .fill(Color.accentColor.opacity(0.10))
-                            .frame(width: 84, height: 84)
-                        Image(nsImage: NSApplication.shared.applicationIconImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 72, height: 72)
-                    }
-                    .accessibilityHidden(true)
+            VStack(spacing: ZQ.spaceEmphasis) {
+                HStack(spacing: ZQ.spaceEmphasis) {
+                    Image(nsImage: NSApplication.shared.applicationIconImage)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 56, height: 56)
+                        .accessibilityHidden(true)
 
-                    VStack(alignment: .leading, spacing: 5) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text("Welcome to AudioOrbit")
-                            .font(.largeTitle.weight(.semibold))
+                            .font(.system(size: 24, weight: .semibold))
+                            .foregroundStyle(ZQ.inkPrimary)
                         Text("Let application audio follow its window across your displays.")
-                            .font(.title3)
-                            .foregroundStyle(.secondary)
+                            .font(ZQ.fontProse)
+                            .foregroundStyle(ZQ.inkSecondary)
                     }
                     Spacer()
                 }
-                .padding(18)
-                .liquidGlassPanel(cornerRadius: 22, castsShadow: true)
+                .padding(ZQ.spaceEmphasis)
+                .zqPanel(cornerRadius: ZQ.radiusLG)
 
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
                     onboardingStep(
                         number: 1,
                         title: "Map each display",
-                        detail: "Choose the audio output that belongs to each screen. Screens without speakers can use another output or normal Mac audio."
+                        detail: "Choose the audio output that belongs to each screen. Screens without speakers can use another output or normal Mac audio.",
+                        showsDivider: true
                     )
                     onboardingStep(
                         number: 2,
                         title: "Allow window location access",
-                        detail: "Accessibility access lets AudioOrbit identify which display contains a window. Window titles and screen pixels are never read."
+                        detail: "Accessibility access lets AudioOrbit identify which display contains a window. Window titles and screen pixels are never read.",
+                        showsDivider: true
                     )
                     onboardingStep(
                         number: 3,
                         title: "Enable AudioOrbit",
-                        detail: "Use the menu-bar switch when setup is complete. The first route may also request System Audio Recording permission. AudioOrbit uses one output per application, so separate windows from the same app cannot play through different outputs."
+                        detail: "Use the menu-bar switch when setup is complete. The first route may also request System Audio Recording permission. AudioOrbit uses one output per application, so separate windows from the same app cannot play through different outputs.",
+                        showsDivider: false
                     )
                 }
+                .zqPanel(cornerRadius: ZQ.radiusLG)
 
-                Label(
-                    model.accessibilityGranted
-                        ? "Window access granted — setup can be completed."
-                        : "Window access is required before setup can be completed.",
-                    systemImage: model.accessibilityGranted
-                        ? "checkmark.circle.fill"
-                        : "exclamationmark.triangle.fill"
-                )
-                .font(.callout.weight(.medium))
-                .foregroundStyle(model.accessibilityGranted ? .green : .orange)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(12)
-                .liquidGlassPanel(
-                    cornerRadius: 14,
-                    tint: model.accessibilityGranted ? .green : .orange
-                )
-                .accessibilityValue(
-                    model.accessibilityGranted ? "Permission granted" : "Permission required"
-                )
+                statusRow
 
-                HStack {
+                HStack(spacing: ZQ.spaceRelated) {
                     SettingsLink {
                         Label("Open Settings", systemImage: "gearshape")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(ZQSecondaryButtonStyle())
 
                     if !model.accessibilityGranted {
                         Button("Grant Window Access…") {
                             Task { await model.requestAccessibilityAccess() }
                         }
+                        .buttonStyle(ZQSecondaryButtonStyle())
                     }
 
                     Spacer()
 
                     Button("Finish") { finish() }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(ZQPrimaryButtonStyle())
                         .keyboardShortcut(.defaultAction)
                         .disabled(!model.accessibilityGranted)
                         .accessibilityHint(
@@ -100,37 +80,77 @@ struct OnboardingView: View {
                         )
                 }
             }
-            .padding(28)
+            .padding(24)
         }
         .frame(width: 640)
         .accessibilityElement(children: .contain)
     }
 
+    @ViewBuilder
+    private var statusRow: some View {
+        if model.accessibilityGranted {
+            Label(
+                "Window access granted — setup can be completed.",
+                systemImage: "checkmark.circle.fill"
+            )
+            .font(ZQ.fontBodyMedium)
+            .foregroundStyle(ZQ.accentMint)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .zqCard(fill: ZQ.accentMintSoft, stroke: ZQ.accentMint.opacity(0.3))
+            .accessibilityValue(L10n.t("Permission granted"))
+        } else {
+            Label(
+                "Window access is required before setup can be completed.",
+                systemImage: "exclamationmark.triangle.fill"
+            )
+            .font(ZQ.fontBodyMedium)
+            .foregroundStyle(ZQ.stateWarn)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .zqCard(fill: ZQ.stateWarnBG, stroke: ZQ.stateWarn.opacity(0.3))
+            .accessibilityValue(L10n.t("Permission required"))
+        }
+    }
+
     private func onboardingStep(
         number: Int,
         title: String,
-        detail: String
+        detail: String,
+        showsDivider: Bool
     ) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text(number, format: .number)
-                .font(.headline)
-                .frame(width: 30, height: 30)
-                .background(.tint, in: Circle())
-                .foregroundStyle(.white)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Step \(number): \(title)")
-                    .font(.headline)
-                Text(detail)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: ZQ.spaceGroup) {
+                Text(number, format: .number)
+                    .font(ZQ.fontLabelSemibold)
+                    .foregroundStyle(ZQ.inkSecondary)
+                    .frame(width: 24, height: 24)
+                    .background(
+                        ZQ.surfaceSunken,
+                        in: RoundedRectangle(cornerRadius: ZQ.radiusXS, style: .continuous)
+                    )
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L10n.f("Step %ld: %@", number, L10n.t(title)))
+                        .font(ZQ.fontBodySemibold)
+                        .foregroundStyle(ZQ.inkPrimary)
+                    Text(L10n.t(detail))
+                        .font(ZQ.fontLabel)
+                        .foregroundStyle(ZQ.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer()
             }
-            Spacer()
+            .padding(14)
+            .accessibilityElement(children: .combine)
+
+            if showsDivider {
+                Rectangle()
+                    .fill(ZQ.line)
+                    .frame(height: 1)
+                    .accessibilityHidden(true)
+            }
         }
-        .padding(14)
-        .liquidGlassPanel(cornerRadius: 14)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -146,10 +166,11 @@ final class OnboardingWindowController: NSWindowController, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "Welcome to AudioOrbit"
+        window.title = L10n.t("Welcome to AudioOrbit")
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true
+        window.backgroundColor = NSColor.windowBackgroundColor
         window.center()
         window.isReleasedWhenClosed = false
         super.init(window: window)

@@ -126,17 +126,17 @@ enum AudioRouteProbeError: Error, CustomStringConvertible {
     var description: String {
         switch self {
         case .unsupportedTapFormat(let details):
-            "The process tap uses an unsupported format (\(details)). This spike currently requires 32-bit floating-point mono or stereo PCM."
+            L10n.f("The process tap uses an unsupported format (%@). This spike currently requires 32-bit floating-point mono or stereo PCM.", details)
         case .destinationUnavailable:
-            "The selected output is not currently alive. Reconnect it, press Refresh, and try again."
+            L10n.t("The selected output is not currently alive. Reconnect it, press Refresh, and try again.")
         case .invalidDestinationSampleRate:
-            "The selected output did not report a usable sample rate. Reconnect it or choose another output."
+            L10n.t("The selected output did not report a usable sample rate. Reconnect it or choose another output.")
         case .unableToAllocateBridge:
-            "AudioOrbit could not allocate the bounded real-time audio buffer."
+            L10n.t("AudioOrbit could not allocate the bounded real-time audio buffer.")
         case .gainRampTimedOut:
-            "The output did not complete its safety ramp in time. The existing route was retained."
+            L10n.t("The output did not complete its safety ramp in time. The existing route was retained.")
         case .routeLifecycleChanged:
-            "The route changed while an output switch was in progress. AudioOrbit safely cancelled the switch."
+            L10n.t("The route changed while an output switch was in progress. AudioOrbit safely cancelled the switch.")
         }
     }
 }

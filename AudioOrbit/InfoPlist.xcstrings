@@ -1,0 +1,26 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAudioCaptureUsageDescription": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 需要系统音频访问权限，才能将每个应用的声音路由到其窗口所在显示器对应的输出设备。音频绝不会被录制或传输。"
+          }
+        }
+      }
+    },
+    "NSHumanReadableCopyright": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版权所有 © 2026 Junxue Zhang。保留所有权利。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

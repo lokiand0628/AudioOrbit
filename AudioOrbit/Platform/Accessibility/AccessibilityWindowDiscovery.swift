@@ -81,13 +81,13 @@ struct AccessibilityWindowDiscovery {
             uniqueKeysWithValues: windowFramePairs
         )
 
-        // Helper processes such as Safari's media service do not expose the
-        // browser window that initiated playback. Match the owning app's AX
-        // windows to public Core Graphics window numbers so the chosen window
-        // keeps a stable identity when focus moves to another browser window.
-        var surfaceCandidates = WindowRouteAffinityPolicy.pinsInitialWindow(
-            for: associationReason
-        ) ? visibleSurfaceCandidates(processPID: windowOwner.pid) : []
+        // Every route needs a stable per-window identity, not only helper
+        // routes. Match the owning app's AX windows to public Core Graphics
+        // window numbers so windows keep a unique identity when focus moves
+        // to another window of the same application, and so duplicated AX
+        // identifiers reported by some apps (for example `_NS:31`) cannot
+        // collapse two windows into one anchor.
+        var surfaceCandidates = visibleSurfaceCandidates(processPID: windowOwner.pid)
 
         let surfaceAssignments = assignSurfaceIdentifiers(
             to: windowFrames,
@@ -97,17 +97,33 @@ struct AccessibilityWindowDiscovery {
         let requiresOnScreenSurface = WindowRouteAffinityPolicy
             .pinsInitialWindow(for: associationReason)
             && !surfaceCandidates.isEmpty
+        let framedIndices = windows.indices.filter { windowFrames[$0] != nil }
+        let resolvedIdentifiers = Self.resolvedWindowIdentifiers(
+            rawAXIdentifiers: framedIndices.map {
+                stringAttribute(windows[$0], kAXIdentifierAttribute as CFString)
+            },
+            matchedSurfaceIdentifiers: framedIndices.map {
+                surfaceAssignments[$0]
+            },
+            processPID: windowOwner.pid
+        )
+        let identifierByIndex = Dictionary(
+            uniqueKeysWithValues: zip(framedIndices, resolvedIdentifiers)
+        )
         let accessibilityCandidates: [WindowCandidateSnapshot] = windows
             .enumerated().compactMap { index, window in
-                guard let frame = windowFrames[index] else { return nil }
+                guard let frame = windowFrames[index],
+                      let stableIdentifier = identifierByIndex[index] else {
+                    return nil
+                }
                 let snapshot = candidate(
                     from: window,
                     processPID: windowOwner.pid,
+                    stableIdentifier: stableIdentifier,
                     index: index,
                     frame: frame,
                     isFocused: focusedWindow.map { CFEqual($0, window) } ?? false,
-                    isMain: mainWindow.map { CFEqual($0, window) } ?? false,
-                    matchedSurfaceIdentifier: surfaceAssignments[index]
+                    isMain: mainWindow.map { CFEqual($0, window) } ?? false
                 )
                 // Safari may expose AX windows from inactive Spaces. For a
                 // helper route, require a matching on-screen CG surface when
@@ -314,28 +330,60 @@ struct AccessibilityWindowDiscovery {
         }
     }
 
+    /// Assigns a stable, unique identity to every AX window.
+    ///
+    /// Safari's UUID-bearing AX identifier survives ordinary moves and is
+    /// preferred there (the CG window number can be replaced during
+    /// compositor transitions). Every other application prefers the matched
+    /// CG window number, which is unique and stable while the window exists;
+    /// its AX identifier may be missing or duplicated across windows.
+    static func resolvedWindowIdentifiers(
+        rawAXIdentifiers: [String?],
+        matchedSurfaceIdentifiers: [String?],
+        processPID: pid_t
+    ) -> [String] {
+        precondition(rawAXIdentifiers.count == matchedSurfaceIdentifiers.count)
+        var used = Set<String>()
+        return rawAXIdentifiers.indices.map { index in
+            let raw = rawAXIdentifiers[index]
+            let surface = matchedSurfaceIdentifiers[index]
+            let normalizedSafariIdentifier: String? = {
+                guard let raw, raw.contains("UUID=") else { return nil }
+                return stableAXIdentifier(raw)
+            }()
+            let candidates: [String] = [
+                normalizedSafariIdentifier,
+                surface,
+                raw.flatMap { $0.isEmpty ? nil : $0 },
+                "ax:\(processPID):\(index)",
+                "ax:\(processPID):\(index):surface",
+            ].compactMap { $0 }
+            for candidate in candidates where !used.contains(candidate) {
+                used.insert(candidate)
+                return candidate
+            }
+            // Every deterministic candidate was already claimed (for
+            // example duplicated identifiers without matched surfaces).
+            // Disambiguate with the AX order so windows stay distinct.
+            let fallback = "ax:\(processPID):\(index):\(used.count)"
+            used.insert(fallback)
+            return fallback
+        }
+    }
+
     private func candidate(
         from window: AXUIElement,
         processPID: pid_t,
+        stableIdentifier identifier: String,
         index: Int,
         frame: CGRect,
         isFocused: Bool,
-        isMain: Bool,
-        matchedSurfaceIdentifier: String?
+        isMain: Bool
     ) -> WindowCandidateSnapshot? {
         let role = stringAttribute(window, kAXRoleAttribute as CFString)
         let subrole = stringAttribute(window, kAXSubroleAttribute as CFString)
         let isNormalWindow = role == (kAXWindowRole as String)
             && (subrole == nil || subrole == (kAXStandardWindowSubrole as String))
-        // Safari's AX UUID survives ordinary moves; the CG window number can
-        // be replaced during compositor transitions. Prefer the normalized
-        // AX identity and use the matched surface only for windows that do
-        // not expose a stable AX identifier.
-        let identifier = Self.stableAXIdentifier(
-                stringAttribute(window, kAXIdentifierAttribute as CFString)
-            )
-            ?? matchedSurfaceIdentifier
-            ?? "ax:\(processPID):\(index)"
         // The renderer-PID walk descends the window's AX children with
         // several XPC attribute reads per node. Cache it briefly per window;
         // AX events invalidate the cache on tab/window structural changes.

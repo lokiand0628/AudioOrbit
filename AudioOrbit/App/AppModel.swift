@@ -313,7 +313,7 @@ final class AppModel: ObservableObject {
             try processActivityMonitor.start()
             try windowEventMonitor.start()
         } catch {
-            lastError = "AudioOrbit could not watch for hardware changes: \(error)"
+            lastError = L10n.f("AudioOrbit could not watch for hardware changes: %@", String(describing: error))
         }
         // Warm the application table off the main thread so the first
         // evidence refresh does not stall on LaunchServices lookups.
@@ -364,10 +364,10 @@ final class AppModel: ObservableObject {
                 let granted = try await UNUserNotificationCenter.current()
                     .requestAuthorization(options: [.alert, .sound])
                 if !granted {
-                    lastError = "Notifications are disabled in System Settings, so follow feedback will not appear."
+                    lastError = L10n.t("Notifications are disabled in System Settings, so follow feedback will not appear.")
                 }
             } catch {
-                lastError = "AudioOrbit could not request notification permission: \(error)"
+                lastError = L10n.f("AudioOrbit could not request notification permission: %@", String(describing: error))
             }
         }
     }
@@ -376,7 +376,7 @@ final class AppModel: ObservableObject {
         guard followNotificationsEnabled else { return }
         let content = UNMutableNotificationContent()
         content.title = "AudioOrbit"
-        content.body = "\(session.sourceName) is now playing through \(session.destinationName)."
+        content.body = L10n.f("%@ is now playing through %@.", session.sourceName, session.destinationName)
         let request = UNNotificationRequest(
             identifier: UUID().uuidString,
             content: content,
@@ -394,7 +394,7 @@ final class AppModel: ObservableObject {
             )
             lastError = nil
         } catch {
-            lastError = "AudioOrbit could not update the launch-at-login setting: \(error)"
+            lastError = L10n.f("AudioOrbit could not update the launch-at-login setting: %@", String(describing: error))
         }
         refreshLaunchAtLoginStatus()
     }
@@ -443,7 +443,7 @@ final class AppModel: ObservableObject {
         let report = makeSupportReport()
         supportReportPreview = report
         let panel = NSSavePanel()
-        panel.title = "Save AudioOrbit Support Report"
+        panel.title = L10n.t("Save AudioOrbit Support Report")
         panel.nameFieldStringValue = "AudioOrbit-Support-Report.txt"
         panel.allowedContentTypes = [.plainText]
         panel.canCreateDirectories = true
@@ -451,10 +451,10 @@ final class AppModel: ObservableObject {
             guard response == .OK, let url = panel.url else { return }
             do {
                 try report.write(to: url, atomically: true, encoding: .utf8)
-                self?.supportReportExportMessage = "Support report saved."
+                self?.supportReportExportMessage = L10n.t("Support report saved.")
                 self?.diagnostics.record("export-succeeded", category: "diagnostics")
             } catch {
-                self?.supportReportExportMessage = "The support report could not be saved."
+                self?.supportReportExportMessage = L10n.t("The support report could not be saved.")
                 self?.diagnostics.record(
                     "export-failed",
                     category: "diagnostics",
@@ -468,7 +468,7 @@ final class AppModel: ObservableObject {
         _ = AccessibilityPermission.requestFromUserAction()
         await recheckAccessibilityAccess()
         if !accessibilityGranted {
-            windowDiscoveryMessage = "Approve the current AudioOrbit build in System Settings → Privacy & Security → Accessibility. If an older AudioOrbit entry is present, remove it once, then grant access again and press Recheck."
+            windowDiscoveryMessage = L10n.t("Approve the current AudioOrbit build in System Settings → Privacy & Security → Accessibility. If an older AudioOrbit entry is present, remove it once, then grant access again and press Recheck.")
         }
     }
 
@@ -531,7 +531,7 @@ final class AppModel: ObservableObject {
 
     func setDeviceVolume(deviceUID: String, scalar: Double) async {
         guard let index = devices.firstIndex(where: { $0.uid == deviceUID && $0.isAlive }) else {
-            lastError = "That audio output is no longer connected."
+            lastError = L10n.t("That audio output is no longer connected.")
             return
         }
         let device = devices[index]
@@ -547,7 +547,7 @@ final class AppModel: ObservableObject {
             lastError = nil
         } catch {
             devices[index].volumeScalar = previousVolume
-            lastError = "\(device.name) volume could not be changed: \(error)"
+            lastError = L10n.f("%@ volume could not be changed: %@", device.name, String(describing: error))
         }
     }
 
@@ -569,7 +569,7 @@ final class AppModel: ObservableObject {
 
     func setHeadphoneOverrideEnabled(_ enabled: Bool) async {
         guard !enabled || headphoneOverrideDeviceUID != nil else {
-            lastError = "Choose a headphone output before enabling the override."
+            lastError = L10n.t("Choose a headphone output before enabling the override.")
             return
         }
         headphoneOverrideEnabled = enabled
@@ -592,7 +592,7 @@ final class AppModel: ObservableObject {
             if let session {
                 suppressedAutomaticSourcePIDs.insert(session.sourcePID)
                 await stopRoute(routeID, preserveAutomaticMode: true)
-                lastError = "The route was stopped, but this process has no stable application identifier and cannot be ignored permanently."
+                lastError = L10n.t("The route was stopped, but this process has no stable application identifier and cannot be ignored permanently.")
             }
             publishRoutes()
             return
@@ -650,24 +650,24 @@ final class AppModel: ObservableObject {
             let canRunHeadphoneOverride = headphoneOverrideEnabled
                 && headphoneOverrideDeviceUID != nil
             guard accessibilityGranted || canRunHeadphoneOverride else {
-                automaticRoutingMessage = "Grant Accessibility permission before enabling Follow Window."
+                automaticRoutingMessage = L10n.t("Grant Accessibility permission before enabling Follow Window.")
                 return
             }
             guard hasRoutedDisplayMapping
                     || (headphoneOverrideEnabled && headphoneOverrideDeviceUID != nil) else {
-                automaticRoutingMessage = "Map a display or configure Headphone Override first."
+                automaticRoutingMessage = L10n.t("Map a display or configure Headphone Override first.")
                 return
             }
             automaticRoutingEnabled = true
             diagnostics.record("enabled", category: "routing")
-            automaticRoutingMessage = "Playing applications will follow their windows after a short stable delay."
+            automaticRoutingMessage = L10n.t("Playing applications will follow their windows after a short stable delay.")
             persistConfiguration()
             ensureWindowObservation()
             await refreshAutomaticWindowEvidence()
         } else {
             automaticRoutingEnabled = false
             diagnostics.record("disabled", category: "routing")
-            automaticRoutingMessage = "Follow Window is off. Normal macOS playback is used."
+            automaticRoutingMessage = L10n.t("Follow Window is off. Normal macOS playback is used.")
             cancelAutomaticDecisions()
             persistConfiguration()
             await stopAllAutomaticRoutes()
@@ -702,7 +702,7 @@ final class AppModel: ObservableObject {
             windowObservationTask?.cancel()
             windowObservationTask = nil
             automaticRoutingEnabled = false
-            automaticRoutingMessage = "Accessibility permission is required. Automatic routing was stopped and normal playback was restored."
+            automaticRoutingMessage = L10n.t("Accessibility permission is required. Automatic routing was stopped and normal playback was restored.")
             diagnostics.record(
                 "permission-revoked-pass-through",
                 category: "routing",
@@ -792,7 +792,7 @@ final class AppModel: ObservableObject {
                 session.error = String(describing: error)
                 session.cleanupCompletion = .remove(preserveAutomaticMode: false)
                 scheduleCleanupRetry(for: session.id)
-                lastError = "AudioOrbit could not finish restoring normal playback for \(source.name)."
+                lastError = L10n.f("AudioOrbit could not finish restoring normal playback for %@.", source.name)
             } else {
                 sessions.removeValue(forKey: session.id)
                 routeOrder.removeAll { $0 == session.id }
@@ -833,7 +833,7 @@ final class AppModel: ObservableObject {
         session.reconnectTask?.cancel()
         session.reconnectTask = nil
         session.state = .stopping
-        session.notice = "Restoring normal playback…"
+        session.notice = L10n.t("Restoring normal playback…")
         session.error = nil
         publishRoutes()
 
@@ -860,8 +860,8 @@ final class AppModel: ObservableObject {
                     level: .error
                 )
                 lastError = session.probe.isNormalPlaybackRestored
-                    ? "Normal playback is restored for \(session.sourceName), but AudioOrbit is retrying final Core Audio cleanup."
-                    : "AudioOrbit could not confirm normal playback for \(session.sourceName). Keep AudioOrbit running while cleanup retries."
+                    ? L10n.f("Normal playback is restored for %@, but AudioOrbit is retrying final Core Audio cleanup.", session.sourceName)
+                    : L10n.f("AudioOrbit could not confirm normal playback for %@. Keep AudioOrbit running while cleanup retries.", session.sourceName)
                 scheduleCleanupRetry(for: routeID)
                 updateWatchedDeviceIDs()
                 publishRoutes()
@@ -869,7 +869,7 @@ final class AppModel: ObservableObject {
             }
             // The muting tap is gone, so pass-through is restored even if an
             // unrelated renderer/HAL cleanup operation reported an error.
-            lastError = "Normal playback was restored, but Core Audio reported a cleanup issue: \(error)"
+            lastError = L10n.f("Normal playback was restored, but Core Audio reported a cleanup issue: %@", String(describing: error))
         }
 
         session.cleanupCompletion = nil
@@ -878,7 +878,7 @@ final class AppModel: ObservableObject {
             session.metrics = TapProbeMetrics()
             session.health = AudioRouteHealth()
             session.state = .waitingForDestination
-            session.notice = "\(session.destinationName) disconnected. Normal playback is restored while AudioOrbit waits for it to return."
+            session.notice = L10n.f("%@ disconnected. Normal playback is restored while AudioOrbit waits for it to return.", session.destinationName)
             diagnostics.record("safe-pass-through-ready", category: "route")
             updateWatchedDeviceIDs()
             publishRoutes()
@@ -907,8 +907,8 @@ final class AppModel: ObservableObject {
 
     private func cleanupRetryNotice(for session: RouteSession) -> String {
         session.probe.isNormalPlaybackRestored
-            ? "Normal playback is restored. AudioOrbit will retry final Core Audio cleanup."
-            : "Normal playback could not be confirmed. AudioOrbit will retry cleanup."
+            ? L10n.t("Normal playback is restored. AudioOrbit will retry final Core Audio cleanup.")
+            : L10n.t("Normal playback could not be confirmed. AudioOrbit will retry cleanup.")
     }
 
     private func removeCleanedRoute(
@@ -924,7 +924,7 @@ final class AppModel: ObservableObject {
             automaticRouteIDs.removeValue(forKey: session.sourcePID)
             if !preserveAutomaticMode, automaticRoutingEnabled {
                 automaticRoutingEnabled = false
-                automaticRoutingMessage = "Follow Window was turned off and normal playback was restored."
+                automaticRoutingMessage = L10n.t("Follow Window was turned off and normal playback was restored.")
                 cancelAutomaticDecisions()
                 persistConfiguration()
                 await stopAllAutomaticRoutes()
@@ -995,7 +995,7 @@ final class AppModel: ObservableObject {
             } else {
                 session.metrics = TapProbeMetrics()
                 session.health = AudioRouteHealth()
-                session.notice = "Normal playback was restored for \(session.sourceName)."
+                session.notice = L10n.f("Normal playback was restored for %@.", session.sourceName)
                 session.state = .failed
                 if session.probe.requiresCleanup {
                     session.cleanupCompletion = .remove(
@@ -1212,7 +1212,7 @@ final class AppModel: ObservableObject {
                     session.reconnectTask?.cancel()
                     session.reconnectTask = nil
                     session.state = .waitingForDestination
-                    session.notice = "\(session.destinationName) disappeared again. Normal playback remains restored."
+                    session.notice = L10n.f("%@ disappeared again. Normal playback remains restored.", session.destinationName)
                 }
             }
             updateWatchedDeviceIDs()
@@ -1252,7 +1252,7 @@ final class AppModel: ObservableObject {
                 && $0.lastDisplayName == "Headphone Override"
         }
         persistConfiguration()
-        automaticRoutingMessage = "Restoring display audio outputs."
+        automaticRoutingMessage = L10n.t("Restoring display audio outputs.")
         publishRoutes()
     }
 
@@ -1362,7 +1362,7 @@ final class AppModel: ObservableObject {
                 headphoneOverrideDeviceUID: headphoneOverrideDeviceUID
             ))
         } catch {
-            lastError = "AudioOrbit could not save the display mappings: \(error)"
+            lastError = L10n.f("AudioOrbit could not save the display mappings: %@", String(describing: error))
         }
     }
 
@@ -1492,6 +1492,17 @@ final class AppModel: ObservableObject {
                     // its renderer in the anchor window and must NOT count
                     // as a new playback session.
                     state.pendingSessionRelease = true
+                    // Window-anchored routes (Chromium, Electron, Firefox,
+                    // native multi-window apps) have no sticky renderer PID.
+                    // A genuinely new playback session may start in another
+                    // window, so drop the old window anchor before evidence
+                    // is computed; otherwise the new audio would stay pinned
+                    // to the previous window (and fail to follow the new
+                    // playback window).
+                    if state.anchoredWebViewProcessID == nil {
+                        state.committedWindowIdentifier = nil
+                        state.manualAnchorOverride = false
+                    }
                 }
                 state.silentTickCount = 0
             } else {
@@ -1545,7 +1556,7 @@ final class AppModel: ObservableObject {
                 let preferredWindowIdentifier: String?
                 if let state = automaticTracking[source.pid],
                    let association,
-                   WindowRouteAffinityPolicy.pinsInitialWindow(
+                   WindowRouteAffinityPolicy.anchorsPlaybackWindow(
                        for: association.reason
                    ) {
                     preferredWindowIdentifier = state.committedWindowIdentifier
@@ -1689,7 +1700,7 @@ final class AppModel: ObservableObject {
                     guard session.state == .running else { continue }
                     session.followedDisplayUUID = nil
                     session.followedDisplayName = "Headphone Override"
-                    session.notice = "Headphone Override is active."
+                    session.notice = L10n.t("Headphone Override is active.")
                     publishRoutes()
                     continue
                 }
@@ -1815,15 +1826,25 @@ final class AppModel: ObservableObject {
             let pidMap = evidence.webViewProcessIDsByWindow
             if state.pendingSessionRelease {
                 state.pendingSessionRelease = false
-                // The playing identity is the RENDERER PID, not the window:
-                // a stop→start transition (helper restart, fullscreen churn)
-                // does not release it. A single-tick check is too fragile —
-                // the churn's transient report gaps would false-release. The
-                // long-gap release below handles genuinely closed tabs.
-                diagnostics.record(
-                    "playback-session-kept",
-                    category: "routing"
-                )
+                if state.anchoredWebViewProcessID == nil {
+                    // Window-anchored routes re-seed from the window selected
+                    // at the start of the new playback session (the stale
+                    // anchor was dropped before evidence was computed).
+                    diagnostics.record(
+                        "playback-session-restarted",
+                        category: "routing"
+                    )
+                } else {
+                    // The playing identity is the RENDERER PID, not the window:
+                    // a stop→start transition (helper restart, fullscreen churn)
+                    // does not release it. A single-tick check is too fragile —
+                    // the churn's transient report gaps would false-release. The
+                    // long-gap release below handles genuinely closed tabs.
+                    diagnostics.record(
+                        "playback-session-kept",
+                        category: "routing"
+                    )
+                }
             }
             // Long-gap release: only a renderer that stays unreported for a
             // stable wall-clock duration is genuinely gone. AX event bursts
@@ -1844,21 +1865,44 @@ final class AppModel: ObservableObject {
                     )
                 }
             }
+            // A window-anchored route whose window disappeared (closed,
+            // fullscreen teardown, window recreation) must not pin the route
+            // to a dead identifier. Drop it so the next evidence pass seeds
+            // from the current window; renderer-backed Safari routes keep
+            // their existing sticky-PID long-gap handling above.
+            if state.anchoredWebViewProcessID == nil,
+               let anchorID = state.committedWindowIdentifier,
+               !evidence.candidateWindowIdentifiers.isEmpty,
+               !evidence.candidateWindowIdentifiers.contains(anchorID) {
+                state.committedWindowIdentifier = nil
+                state.manualAnchorOverride = false
+                diagnostics.record(
+                    "playback-anchor-window-gone",
+                    category: "routing"
+                )
+            }
+            // Upgrade a window anchor to renderer tracking as soon as the
+            // window exposes a renderer PID (for example Safari's BrowserView
+            // metadata appearing one tick after playback starts).
+            if state.anchoredWebViewProcessID == nil,
+               let anchorID = state.committedWindowIdentifier,
+               let rendererPID = pidMap[anchorID] {
+                state.anchoredWebViewProcessID = rendererPID
+                state.anchoredPIDLastReportedAt = .now
+            }
             let targetID: String?
             if state.manualAnchorOverride {
                 // The user pinned this window manually; automatic
                 // following stays suppressed until the playback session
                 // restarts or the pinned window disappears.
                 targetID = nil
-            } else if WindowRouteAffinityPolicy.pinsInitialWindow(
+            } else if WindowRouteAffinityPolicy.anchorsPlaybackWindow(
                 for: association.reason
             ), source.isRunningOutput {
-                // The anchor is the pair (renderer PID, current reporter).
-                // The PID is STICKY: it is seeded once and released only by
-                // the long-gap rule. The window re-pins on each refresh to
-                // whichever window reports the PID — tear-offs follow, and
-                // the churn's transient windows merely flip the display
-                // candidate, which the route-side debounce absorbs.
+                // The anchor is either the sticky renderer/reporter pair
+                // (Safari) or the window itself (Chromium, Electron, Firefox,
+                // native multi-window applications). Both keep audio with the
+                // window where playback began instead of following focus.
                 let anchorID = state.committedWindowIdentifier
                 if let anchoredPID = state.anchoredWebViewProcessID,
                    let reporter = WindowRouteAffinityPolicy
@@ -1869,18 +1913,36 @@ final class AppModel: ObservableObject {
                        ) {
                     targetID = reporter != anchorID ? reporter : nil
                 } else if anchorID == nil {
-                    // First adoption: seed from the selected window's
-                    // renderer (the window the user sees at playback
-                    // start). A window without a renderer cannot anchor;
-                    // the next tick retries.
-                    if let selectedID = evidence.selectedWindowIdentifier,
-                       pidMap[selectedID] != nil {
-                        targetID = selectedID
+                    // First adoption: seed from the window selected at
+                    // playback start. Safari waits for WebKit renderer
+                    // metadata when it is available so a focused silent
+                    // Safari window cannot capture a playing tab; apps
+                    // without per-window renderer metadata anchor to the
+                    // window itself.
+                    if let selectedID = evidence.selectedWindowIdentifier {
+                        let requiresRenderer = WindowRouteAffinityPolicy
+                            .prefersRendererAnchoring(
+                                bundleIdentifier: association.windowOwner
+                                    .bundleIdentifier
+                            )
+                            && !pidMap.isEmpty
+                        if !requiresRenderer || pidMap[selectedID] != nil {
+                            targetID = selectedID
+                        } else {
+                            targetID = nil
+                        }
                     } else {
                         targetID = nil
                     }
                 } else {
-                    targetID = nil
+                    targetID = WindowRouteAffinityPolicy
+                        .fallbackWindowAnchorTarget(
+                            currentWindowIdentifier: anchorID,
+                            selectedWindowIdentifier: evidence
+                                .selectedWindowIdentifier,
+                            candidateWindowIdentifiers: evidence
+                                .candidateWindowIdentifiers
+                        )
                 }
             } else {
                 targetID = nil
@@ -1942,7 +2004,7 @@ final class AppModel: ObservableObject {
             state.hasCandidate = false
             state.decisionTask?.cancel()
             state.decisionTask = nil
-            let notice = "The window is transitioning or fullscreen. Keeping the last output."
+            let notice = L10n.t("The window is transitioning or fullscreen. Keeping the last output.")
             if session.notice != notice {
                 session.notice = notice
                 publishRoutes()
@@ -2113,7 +2175,7 @@ final class AppModel: ObservableObject {
                     state.switchRetryCount = 0
                     session.followedDisplayUUID = display.id
                     session.followedDisplayName = display.name
-                    session.notice = "Followed the window to \(display.name)."
+                    session.notice = L10n.f("Followed the window to %@.", display.name)
                     cacheAutomaticSession(session)
                 } else {
                     state.committedDisplayUUID = session.followedDisplayUUID
@@ -2155,7 +2217,7 @@ final class AppModel: ObservableObject {
             case .useRunningRoute:
                 session.followedDisplayUUID = display.id
                 session.followedDisplayName = display.name
-                session.notice = "Following \(display.name)."
+                session.notice = L10n.f("Following %@.", display.name)
                 cacheAutomaticSession(session)
                 publishRoutes()
                 updateAutomaticRoutingSummary()
@@ -2250,7 +2312,7 @@ final class AppModel: ObservableObject {
             )
             diagnostics.record("start-succeeded", category: "route")
             session.state = .running
-            session.notice = "Following \(displayName)."
+            session.notice = L10n.f("Following %@.", displayName)
             cacheAutomaticSession(session)
             startMetricsSampling(for: session.id)
             updateWatchedDeviceIDs()
@@ -2263,7 +2325,7 @@ final class AppModel: ObservableObject {
                 session.error = String(describing: error)
                 session.cleanupCompletion = .remove(preserveAutomaticMode: true)
                 scheduleCleanupRetry(for: session.id)
-                lastError = "AudioOrbit could not finish restoring normal playback for \(displayedSourceName)."
+                lastError = L10n.f("AudioOrbit could not finish restoring normal playback for %@.", displayedSourceName)
             } else {
                 sessions.removeValue(forKey: session.id)
                 routeOrder.removeAll { $0 == session.id }
@@ -2413,12 +2475,12 @@ final class AppModel: ObservableObject {
             )
             session.destinationDeviceID = destination.id
             session.state = .running
-            session.notice = "Safari restarted its media helper; the route was kept alive."
+            session.notice = L10n.t("Safari restarted its media helper; the route was kept alive.")
             session.error = nil
             startMetricsSampling(for: routeID)
         } catch {
             session.state = .failed
-            session.error = "AudioOrbit could not keep the route after the media helper restarted: \(error)"
+            session.error = L10n.f("AudioOrbit could not keep the route after the media helper restarted: %@", String(describing: error))
             automaticRouteIDs.removeValue(forKey: replacement.pid)
             await stopRoute(routeID, preserveAutomaticMode: true)
         }
@@ -2524,11 +2586,11 @@ final class AppModel: ObservableObject {
             .filter { $0.state == .running }
             .count
         if runningCount == 0 {
-            automaticRoutingMessage = "Waiting for a playing application on a mapped display."
+            automaticRoutingMessage = L10n.t("Waiting for a playing application on a mapped display.")
         } else if runningCount == 1 {
-            automaticRoutingMessage = "Following 1 playing application."
+            automaticRoutingMessage = L10n.t("Following 1 playing application.")
         } else {
-            automaticRoutingMessage = "Following \(runningCount) playing applications independently."
+            automaticRoutingMessage = L10n.f("Following %ld playing applications independently.", runningCount)
         }
     }
 
@@ -2607,7 +2669,7 @@ final class AppModel: ObservableObject {
         guard let session = sessions[routeID], session.state == .waitingForDestination else { return }
         session.reconnectTask?.cancel()
         session.state = .reconnecting
-        session.notice = "\(session.destinationName) is back. Waiting briefly for it to become stable…"
+        session.notice = L10n.f("%@ is back. Waiting briefly for it to become stable…", session.destinationName)
         session.reconnectTask = Task { [weak self] in
             try? await Task.sleep(for: Self.reconnectDwell)
             guard !Task.isCancelled, let self else { return }
@@ -2625,15 +2687,15 @@ final class AppModel: ObservableObject {
                 $0.uid == session.destinationUID && $0.isAlive
             }) else {
                 session.state = .waitingForDestination
-                session.notice = "Waiting for \(session.destinationName). Normal playback remains restored."
+                session.notice = L10n.f("Waiting for %@. Normal playback remains restored.", session.destinationName)
                 updateWatchedDeviceIDs()
                 publishRoutes()
                 return
             }
             guard let source = processes.first(where: { $0.pid == session.sourcePID }) else {
                 session.state = .failed
-                session.notice = "Normal playback remains in place."
-                session.error = "\(session.sourceName) is no longer producing a routable Core Audio process."
+                session.notice = L10n.t("Normal playback remains in place.")
+                session.error = L10n.f("%@ is no longer producing a routable Core Audio process.", session.sourceName)
                 publishRoutes()
                 return
             }
@@ -2645,18 +2707,18 @@ final class AppModel: ObservableObject {
                 destinationDeviceID: destination.id
             )
             session.state = .running
-            session.notice = "Route restored to \(destination.name)."
+            session.notice = L10n.f("Route restored to %@.", destination.name)
             session.error = nil
             startMetricsSampling(for: routeID)
         } catch {
             session.state = .failed
-            session.error = "AudioOrbit could not restore this route: \(error)"
+            session.error = L10n.f("AudioOrbit could not restore this route: %@", String(describing: error))
             if session.probe.requiresCleanup {
                 session.cleanupCompletion = .waitForDestination
                 session.notice = cleanupRetryNotice(for: session)
                 scheduleCleanupRetry(for: routeID)
             } else {
-                session.notice = "Normal playback remains in place."
+                session.notice = L10n.t("Normal playback remains in place.")
             }
         }
         updateWatchedDeviceIDs()
@@ -2670,7 +2732,7 @@ final class AppModel: ObservableObject {
         do {
             try deviceMonitor.watchAliveStates(of: ids)
         } catch {
-            lastError = "AudioOrbit could not watch a routed output: \(error)"
+            lastError = L10n.f("AudioOrbit could not watch a routed output: %@", String(describing: error))
         }
     }
 
@@ -2840,7 +2902,7 @@ final class AppModel: ObservableObject {
                 requiresCleanupRetry: session.cleanupCompletion != nil,
                 supportsManualReanchor: automaticTracking[session.sourcePID]
                     .flatMap { $0.association }
-                    .map { WindowRouteAffinityPolicy.pinsInitialWindow(for: $0.reason) }
+                    .map { WindowRouteAffinityPolicy.anchorsPlaybackWindow(for: $0.reason) }
                     ?? false
             )
         }
@@ -2865,7 +2927,7 @@ final class AppModel: ObservableObject {
                     destinationUID: cached.lastDeviceUID,
                     destinationName: cached.lastDeviceName,
                     state: .idle,
-                    notice: "Remembered route"
+                    notice: L10n.t("Remembered route")
                 )
             }
         routes = liveRoutes + cachedRoutes

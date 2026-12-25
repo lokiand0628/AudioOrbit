@@ -211,7 +211,7 @@ struct MappingStore: Sendable {
             try? FileManager.default.moveItem(at: fileURL, to: backupURL)
             return ConfigurationLoadResult(
                 configuration: .safeDefault,
-                recoveryNotice: "AudioOrbit found an unreadable display mapping file, preserved it for recovery, and loaded safe pass-through defaults."
+                recoveryNotice: L10n.t("AudioOrbit found an unreadable display mapping file, preserved it for recovery, and loaded safe pass-through defaults.")
             )
         }
     }

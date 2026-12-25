@@ -14,29 +14,32 @@ struct MenuBarView: View {
 
     var body: some View {
         ZStack {
-            LiquidGlassBackdrop()
+            ZQBackdrop()
 
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 15) {
+                LazyVStack(alignment: .leading, spacing: ZQ.spaceGroup) {
                     if !model.accessibilityGranted {
                         permissionBanner
                     }
 
                     if let override = model.activeHeadphoneOverrideDevice {
-                        Label("Headphone Override · \(override.name)", systemImage: "headphones")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.tint)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(10)
-                            .popupContentCard(cornerRadius: 12)
+                        Label(
+                            L10n.f("Headphone Override · %@", override.name),
+                            systemImage: "headphones"
+                        )
+                        .font(ZQ.fontLabelMedium)
+                        .foregroundStyle(ZQ.accentSoftInk)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(10)
+                        .zqCard(fill: ZQ.accentSoft, stroke: ZQ.accentBlue.opacity(0.25))
                     }
 
                     routesSection
 
                     if let lastError = model.lastError {
                         Label(lastError, systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                            .font(ZQ.fontLabel)
+                            .foregroundStyle(ZQ.stateError)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -45,26 +48,10 @@ struct MenuBarView: View {
             .scrollIndicators(.visible)
             .scrollContentBackground(.hidden)
             .background(Color.clear)
-            .contentMargins(
-                .top,
-                headerHeight + 13,
-                for: .scrollContent
-            )
-            .contentMargins(
-                .bottom,
-                bottomControlsHeight + 13,
-                for: .scrollContent
-            )
-            .contentMargins(
-                .top,
-                headerHeight + 6,
-                for: .scrollIndicators
-            )
-            .contentMargins(
-                .bottom,
-                bottomControlsHeight + 6,
-                for: .scrollIndicators
-            )
+            .contentMargins(.top, headerHeight + 12, for: .scrollContent)
+            .contentMargins(.bottom, bottomControlsHeight + 12, for: .scrollContent)
+            .contentMargins(.top, headerHeight + 6, for: .scrollIndicators)
+            .contentMargins(.bottom, bottomControlsHeight + 6, for: .scrollIndicators)
             .overlay(alignment: .top) {
                 header
                     .background {
@@ -100,92 +87,106 @@ struct MenuBarView: View {
     }
 
     private var permissionBanner: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: ZQ.spaceRelated) {
             Label("Window access is required", systemImage: "hand.raised.fill")
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.orange)
+                .font(ZQ.fontLabelSemibold)
+                .foregroundStyle(ZQ.stateWarn)
             Text("AudioOrbit needs Accessibility permission to see which display contains each application window.")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+                .font(ZQ.fontLabel)
+                .foregroundStyle(ZQ.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
+            HStack(spacing: ZQ.spaceRelated) {
                 Button("Grant…") {
                     Task { await model.requestAccessibilityAccess() }
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
+                .buttonStyle(ZQPrimaryButtonStyle(compact: true))
                 Button("Open Settings") {
                     model.openAccessibilitySettings()
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .buttonStyle(ZQSecondaryButtonStyle(compact: true))
                 Spacer()
             }
         }
-        .padding(11)
-        .popupContentCard(cornerRadius: 14)
+        .padding(12)
+        .zqCard(fill: ZQ.stateWarnBG, stroke: ZQ.stateWarn.opacity(0.3))
         .accessibilityElement(children: .contain)
     }
 
     private var header: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: ZQ.spaceGroup) {
             Image(systemName: model.menuBarSymbol)
-                .font(.title2)
+                .font(.system(size: 17, weight: .medium))
                 .frame(width: 34, height: 34)
-                .foregroundStyle(model.automaticRoutingEnabled ? Color.accentColor : .secondary)
-                .liquidGlassPanel(cornerRadius: 12, tint: model.automaticRoutingEnabled ? .accentColor : nil)
+                .foregroundStyle(
+                    model.automaticRoutingEnabled ? ZQ.accentBlue : ZQ.inkTertiary
+                )
+                .background(
+                    ZQ.surfaceSunken,
+                    in: RoundedRectangle(cornerRadius: ZQ.radiusSM, style: .continuous)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: ZQ.radiusSM, style: .continuous)
+                        .strokeBorder(ZQ.line, lineWidth: 1)
+                }
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("AudioOrbit")
-                    .font(.headline)
+                Text(verbatim: "AudioOrbit")
+                    .font(ZQ.fontTitle)
+                    .foregroundStyle(ZQ.inkPrimary)
                 Text(statusText)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(ZQ.fontLabel)
+                    .foregroundStyle(ZQ.inkSecondary)
+                    .lineLimit(1)
             }
             Spacer()
-            Button {
-                Task { await model.toggleAutomaticRouting() }
-            } label: {
-                Label(
-                    model.automaticRoutingEnabled ? "Disable" : "Enable",
-                    systemImage: model.automaticRoutingEnabled ? "pause.fill" : "play.fill"
+            if model.automaticRoutingEnabled {
+                Button {
+                    Task { await model.toggleAutomaticRouting() }
+                } label: {
+                    Label("Disable", systemImage: "pause.fill")
+                }
+                .buttonStyle(ZQSecondaryButtonStyle())
+            } else {
+                Button {
+                    Task { await model.toggleAutomaticRouting() }
+                } label: {
+                    Label("Enable", systemImage: "play.fill")
+                }
+                .buttonStyle(ZQPrimaryButtonStyle())
+                .disabled(
+                    (!model.accessibilityGranted
+                        && !(model.headphoneOverrideEnabled
+                            && model.headphoneOverrideDeviceUID != nil))
+                        || (!model.hasRoutedDisplayMapping
+                            && model.headphoneOverrideDeviceUID == nil)
                 )
             }
-            .buttonStyle(.bordered)
-            .tint(.accentColor)
-            .disabled(
-                !model.automaticRoutingEnabled
-                    && ((!model.accessibilityGranted
-                            && !(model.headphoneOverrideEnabled
-                                && model.headphoneOverrideDeviceUID != nil))
-                        || (!model.hasRoutedDisplayMapping
-                            && model.headphoneOverrideDeviceUID == nil))
-            )
         }
         .padding(12)
-        .liquidGlassPanel(cornerRadius: 18, castsShadow: true)
+        .zqPanel(cornerRadius: ZQ.radiusLG)
     }
 
     private var routesSection: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: ZQ.spaceRelated) {
             Text("Routes")
-                .font(.subheadline.weight(.semibold))
+                .font(ZQ.fontLabelSemibold)
+                .foregroundStyle(ZQ.inkSecondary)
 
             if model.routes.isEmpty {
                 HStack(spacing: 10) {
                     Image(systemName: model.automaticRoutingEnabled ? "waveform" : "pause.circle")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 16))
+                        .foregroundStyle(ZQ.inkTertiary)
                     Text(model.automaticRoutingEnabled
                         ? "Play audio in an application to create a route."
                         : "AudioOrbit is disabled. Normal Mac audio is unchanged.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(ZQ.fontLabel)
+                        .foregroundStyle(ZQ.inkSecondary)
                     Spacer()
                 }
-                .padding(13)
-                .popupContentCard(cornerRadius: 14)
+                .padding(12)
+                .zqCard()
             } else {
                 ForEach(model.routes) { route in
                     routeRow(route)
@@ -199,15 +200,18 @@ struct MenuBarView: View {
             applicationIcon(for: route)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(route.sourceName)
-                        .font(.subheadline.weight(.medium))
-                    Text(routeStateLabel(route))
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(.secondary)
+                    Text(verbatim: route.sourceName)
+                        .font(ZQ.fontBodyMedium)
+                        .foregroundStyle(ZQ.inkPrimary)
+                        .lineLimit(1)
+                    ZQBadge(
+                        text: routeStateLabel(route),
+                        tint: route.isCached ? ZQ.inkTertiary : ZQ.inkSecondary
+                    )
                 }
                 Text(routeDescription(route))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(ZQ.fontLabel)
+                    .foregroundStyle(ZQ.inkSecondary)
                     .lineLimit(2)
             }
             Spacer()
@@ -218,9 +222,9 @@ struct MenuBarView: View {
                     Image(systemName: "arrow.clockwise")
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.orange)
+                .foregroundStyle(ZQ.stateWarn)
                 .help("Retry restoring normal playback")
-                .accessibilityLabel("Retry cleanup for \(route.sourceName)")
+                .accessibilityLabel(L10n.f("Retry cleanup for %@", route.sourceName))
             }
             Button(role: .destructive) {
                 Task { await model.ignoreRoute(route.id) }
@@ -228,16 +232,14 @@ struct MenuBarView: View {
                 Image(systemName: "trash")
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(ZQ.inkTertiary)
             .help(route.isCached
                 ? "Ignore this application"
                 : "Stop and ignore this application")
-            .accessibilityLabel("Ignore \(route.sourceName)")
+            .accessibilityLabel(L10n.f("Ignore %@", route.sourceName))
         }
         .padding(12)
-        .popupContentCard(cornerRadius: 14)
-        // Make the whole card the hit region for the context menu, not
-        // just the text and buttons inside it.
+        .zqCard()
         .contentShape(Rectangle())
         .contextMenu {
             if route.isAutomatic, !route.isCached, route.supportsManualReanchor {
@@ -275,7 +277,7 @@ struct MenuBarView: View {
                     Image(systemName: "app.fill")
                         .resizable()
                         .scaledToFit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(ZQ.inkTertiary)
                         .padding(4)
                 }
             }
@@ -283,9 +285,12 @@ struct MenuBarView: View {
 
             Image(systemName: route.isCached ? "clock.fill" : routeSymbol(route))
                 .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(route.isCached ? .secondary : routeColor(route))
+                .foregroundStyle(route.isCached ? ZQ.inkTertiary : routeColor(route))
                 .padding(2)
-                .background(.regularMaterial, in: Circle())
+                .background(
+                    ZQ.surfaceOverlay,
+                    in: Circle()
+                )
                 .offset(x: 3, y: 3)
                 .accessibilityHidden(true)
         }
@@ -331,8 +336,9 @@ struct MenuBarView: View {
             VStack(spacing: 10) {
                 ForEach(Array(volumeDevices.enumerated()), id: \.element.id) { index, device in
                     if index > 0 {
-                        Divider()
-                            .opacity(0.55)
+                        Rectangle()
+                            .fill(ZQ.lineSubtle)
+                            .frame(height: 1)
                     }
                     volumeRow(device)
                 }
@@ -340,8 +346,10 @@ struct MenuBarView: View {
             .padding(.top, 10)
         } label: {
             Label("Output Volume", systemImage: "speaker.wave.2")
-                .font(.subheadline.weight(.semibold))
+                .font(ZQ.fontLabelSemibold)
+                .foregroundStyle(ZQ.inkPrimary)
         }
+        .tint(ZQ.inkSecondary)
         .accessibilityHint(
             isVolumeExpanded
                 ? "Collapse output volume controls"
@@ -350,21 +358,22 @@ struct MenuBarView: View {
     }
 
     private func volumeRow(_ device: AudioDeviceSnapshot) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Label(
                     device.name,
                     systemImage: device.isWirelessHeadphone ? "headphones" : "speaker.wave.2"
                 )
-                .font(.caption.weight(.medium))
+                .font(ZQ.fontLabelMedium)
+                .foregroundStyle(ZQ.inkPrimary)
                 Spacer()
                 Text(Int((device.volumeScalar ?? 0) * 100), format: .number)
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .font(ZQ.fontLabel.monospacedDigit())
+                    .foregroundStyle(ZQ.inkSecondary)
             }
             HStack(spacing: 9) {
                 Image(systemName: "speaker.fill")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ZQ.inkTertiary)
                 Slider(
                     value: Binding(
                         get: { Double(device.volumeScalar ?? 0) },
@@ -380,17 +389,18 @@ struct MenuBarView: View {
                     ),
                     in: 0...1
                 )
-                .controlSize(.large)
+                .controlSize(.regular)
                 .frame(height: 26)
+                .tint(ZQ.actionBG)
                 .contentShape(Rectangle())
-                .accessibilityLabel("\(device.name) output volume")
+                .accessibilityLabel(L10n.f("%@ output volume", device.name))
                 .accessibilityValue(
-                    "\(Int((device.volumeScalar ?? 0) * 100)) percent"
+                    L10n.f("%ld percent", Int((device.volumeScalar ?? 0) * 100))
                 )
                 .accessibilityHint("Adjusts in 5 percent steps. Hold Shift for 1 percent steps.")
                 .help("5% steps · Hold Shift for 1% precision")
                 Image(systemName: "speaker.wave.3.fill")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ZQ.inkTertiary)
             }
         }
     }
@@ -402,18 +412,17 @@ struct MenuBarView: View {
     }
 
     private var bottomControls: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: ZQ.spaceGroup) {
             if !volumeDevices.isEmpty {
                 volumePanel
-                Divider()
-                    .opacity(0.55)
+                Rectangle()
+                    .fill(ZQ.line)
+                    .frame(height: 1)
             }
             footer
         }
         .padding(12)
-        .liquidGlassPanel(cornerRadius: 18, castsShadow: true)
-        // Animate the whole panel so the glass follows the disclosure's size.
-        // NSPopover.animates only controls opening and closing the popover.
+        .zqPanel(cornerRadius: ZQ.radiusLG)
         .animation(
             reduceMotion ? nil : .easeInOut(duration: 0.22),
             value: isVolumeExpanded
@@ -421,35 +430,41 @@ struct MenuBarView: View {
     }
 
     private var footer: some View {
-        HStack {
+        HStack(spacing: ZQ.spaceRelated) {
             SettingsLink {
                 Text("Settings…")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(ZQSecondaryButtonStyle(compact: true))
             Spacer()
             Button("Quit AudioOrbit") {
                 Task { await model.quit() }
             }
-                .buttonStyle(.bordered)
+            .buttonStyle(ZQSecondaryButtonStyle(compact: true))
         }
     }
 
     private var statusText: String {
-        if !model.automaticRoutingEnabled { return "Disabled" }
+        if !model.automaticRoutingEnabled { return L10n.t("Disabled") }
         if let override = model.activeHeadphoneOverrideDevice {
-            return "All managed audio → \(override.name)"
+            return L10n.f("All managed audio → %@", override.name)
         }
         let liveCount = model.routes.filter { !$0.isCached && $0.state == .running }.count
-        if liveCount == 0 { return "Ready for playing applications" }
-        return liveCount == 1 ? "1 application routed" : "\(liveCount) applications routed"
+        if liveCount == 0 { return L10n.t("Ready for playing applications") }
+        return liveCount == 1
+            ? L10n.t("1 application routed")
+            : L10n.f("%ld applications routed", liveCount)
     }
 
     private func routeDescription(_ route: ProbeRouteSnapshot) -> String {
         if route.isCached {
-            return "\(route.followedDisplayName ?? "Last display") → \(route.destinationName)"
+            return L10n.f(
+                "%@ → %@",
+                route.followedDisplayName ?? L10n.t("Last display"),
+                route.destinationName
+            )
         }
         if route.state == .running, let display = route.followedDisplayName {
-            return "\(display) → \(route.destinationName)"
+            return L10n.f("%@ → %@", display, route.destinationName)
         }
         if let notice = route.notice { return notice }
         if let error = route.error { return error }
@@ -468,24 +483,24 @@ struct MenuBarView: View {
 
     private func routeColor(_ route: ProbeRouteSnapshot) -> Color {
         switch route.state {
-        case .running: .green
-        case .waitingForDestination, .failed: .orange
-        case .idle: .secondary
-        case .starting, .switching, .stopping, .reconnecting: .blue
+        case .running: ZQ.accentMint
+        case .waitingForDestination, .failed: ZQ.stateWarn
+        case .idle: ZQ.inkTertiary
+        case .starting, .switching, .stopping, .reconnecting: ZQ.accentBlue
         }
     }
 
     private func routeStateLabel(_ route: ProbeRouteSnapshot) -> String {
-        if route.isCached { return "REMEMBERED" }
+        if route.isCached { return L10n.t("REMEMBERED") }
         switch route.state {
-        case .idle: return "IDLE"
-        case .starting: return "STARTING"
-        case .running: return "ACTIVE"
-        case .switching: return "SWITCHING"
-        case .stopping: return "STOPPING"
-        case .waitingForDestination: return "WAITING"
-        case .reconnecting: return "RECONNECTING"
-        case .failed: return "NEEDS ATTENTION"
+        case .idle: return L10n.t("IDLE")
+        case .starting: return L10n.t("STARTING")
+        case .running: return L10n.t("ACTIVE")
+        case .switching: return L10n.t("SWITCHING")
+        case .stopping: return L10n.t("STOPPING")
+        case .waitingForDestination: return L10n.t("WAITING")
+        case .reconnecting: return L10n.t("RECONNECTING")
+        case .failed: return L10n.t("NEEDS ATTENTION")
         }
     }
 }

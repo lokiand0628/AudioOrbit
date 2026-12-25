@@ -1,7 +1,6 @@
 import AppKit
 import Combine
 import Foundation
-import Sparkle
 import SwiftUI
 
 @main
@@ -107,7 +106,7 @@ private final class AudioOrbitStatusItemController: NSObject {
     private let popover = NSPopover()
     private let statusMenu = NSMenu()
     private let routingToggleItem = NSMenuItem()
-    private let checkUpdatesItem = NSMenuItem()
+    private let releasesItem = NSMenuItem()
     private var modelObservation: AnyCancellable?
     private var updateObservation: AnyCancellable?
     private var lastIconSymbol: String?
@@ -144,10 +143,10 @@ private final class AudioOrbitStatusItemController: NSObject {
         button.target = self
         button.action = #selector(handleStatusButtonClick(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        button.toolTip = "AudioOrbit — right-click to enable or disable"
+        button.toolTip = L10n.t("AudioOrbit — right-click to enable or disable")
         button.setAccessibilityLabel("AudioOrbit")
         button.setAccessibilityHelp(
-            "Left-click for routes and output volume. Right-click to enable, disable, or quit."
+            L10n.t("Left-click for routes and output volume. Right-click to enable, disable, or quit.")
         )
     }
 
@@ -159,7 +158,7 @@ private final class AudioOrbitStatusItemController: NSObject {
         statusMenu.addItem(.separator())
 
         let about = NSMenuItem(
-            title: "About AudioOrbit",
+            title: L10n.t("About AudioOrbit"),
             action: #selector(openAboutPanel),
             keyEquivalent: ""
         )
@@ -167,21 +166,21 @@ private final class AudioOrbitStatusItemController: NSObject {
         statusMenu.addItem(about)
 
         let settings = NSMenuItem(
-            title: "Settings…",
+            title: L10n.t("Settings…"),
             action: #selector(openSettings),
             keyEquivalent: ","
         )
         settings.target = self
         statusMenu.addItem(settings)
 
-        checkUpdatesItem.title = "Check for Updates…"
-        checkUpdatesItem.action = #selector(checkForUpdates)
-        checkUpdatesItem.target = self
-        statusMenu.addItem(checkUpdatesItem)
+        releasesItem.title = L10n.t("GitHub Releases…")
+        releasesItem.action = #selector(openReleases)
+        releasesItem.target = self
+        statusMenu.addItem(releasesItem)
         statusMenu.addItem(.separator())
 
         let quit = NSMenuItem(
-            title: "Quit AudioOrbit",
+            title: L10n.t("Quit AudioOrbit"),
             action: #selector(quitApplication),
             keyEquivalent: "q"
         )
@@ -192,11 +191,9 @@ private final class AudioOrbitStatusItemController: NSObject {
 
     private func refresh() {
         routingToggleItem.title = model.automaticRoutingEnabled
-            ? "Disable AudioOrbit"
-            : "Enable AudioOrbit"
-        checkUpdatesItem.title = updateManager.hasPendingUpdate
-            ? "Install Update…"
-            : "Check for Updates…"
+            ? L10n.t("Disable AudioOrbit")
+            : L10n.t("Enable AudioOrbit")
+        releasesItem.title = L10n.t("GitHub Releases…")
         updateIcon()
 
         if popover.isShown {
@@ -233,19 +230,19 @@ private final class AudioOrbitStatusItemController: NSObject {
         // Keep these values aligned with MenuBarView's padding and spacing.
         // Route rows reserve enough room for their optional second detail line.
         let outerVerticalPadding: CGFloat = 32
-        let headerHeight: CGFloat = 58
-        let overlayClearance: CGFloat = 26
-        let sectionSpacing: CGFloat = 15
-        let routeTitleHeight: CGFloat = 19
-        let routeTitleSpacing: CGFloat = 9
+        let headerHeight: CGFloat = 68
+        let overlayClearance: CGFloat = 24
+        let sectionSpacing: CGFloat = 12
+        let routeTitleHeight: CGFloat = 17
+        let routeTitleSpacing: CGFloat = 8
         let routeRowHeight: CGFloat = 68
-        let routeRowSpacing: CGFloat = 9
+        let routeRowSpacing: CGFloat = 8
 
         let hasVolumeControls = model.devices.contains {
             $0.isAlive && $0.isVolumeSettable && $0.volumeScalar != nil
         }
         // Collapsed Output Volume + divider + footer, or the footer alone.
-        let bottomControlsHeight: CGFloat = hasVolumeControls ? 94 : 52
+        let bottomControlsHeight: CGFloat = hasVolumeControls ? 88 : 52
 
         let routeCount = max(model.routes.count, 1)
         let routesHeight = routeTitleHeight
@@ -255,10 +252,10 @@ private final class AudioOrbitStatusItemController: NSObject {
 
         var contentSectionHeights = [routesHeight]
         if !model.accessibilityGranted {
-            contentSectionHeights.insert(100, at: 0)
+            contentSectionHeights.insert(118, at: 0)
         }
         if model.activeHeadphoneOverrideDevice != nil {
-            contentSectionHeights.insert(34, at: contentSectionHeights.count - 1)
+            contentSectionHeights.insert(40, at: contentSectionHeights.count - 1)
         }
         if model.lastError != nil {
             contentSectionHeights.append(34)
@@ -333,11 +330,8 @@ private final class AudioOrbitStatusItemController: NSObject {
         return nil
     }
 
-    @objc private func checkForUpdates() {
-        // Note: NSApp.delegate is SwiftUI's own AppDelegate wrapper, not
-        // AudioOrbitAppDelegate, so route through the injected manager
-        // instead of casting NSApp.delegate (that cast silently returns nil).
-        updateManager.checkForUpdates()
+    @objc private func openReleases() {
+        updateManager.openReleasesPage()
     }
 
     @objc private func quitApplication() {
@@ -361,10 +355,10 @@ private final class AudioOrbitStatusItemController: NSObject {
             lastIconSymbol = symbol
         }
         let state = updateManager.hasUnattendedUpdate
-            ? "update available"
-            : (model.automaticRoutingEnabled ? "enabled" : "disabled")
+            ? L10n.t("update available")
+            : L10n.t(model.automaticRoutingEnabled ? "enabled" : "disabled")
         if state != lastIconAccessibilityState {
-            button.setAccessibilityValue("AudioOrbit is \(state)")
+            button.setAccessibilityValue(L10n.f("AudioOrbit is %@", state))
             lastIconAccessibilityState = state
         }
     }

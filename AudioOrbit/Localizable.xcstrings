@@ -1,0 +1,1956 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ disappeared again. Normal playback remains restored.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 再次消失，仍保持正常播放。"
+          }
+        }
+      }
+    },
+    "%@ disconnected. Normal playback is restored while AudioOrbit waits for it to return.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已断开，已恢复正常播放，AudioOrbit 会等待它重新连接。"
+          }
+        }
+      }
+    },
+    "%@ is back. Waiting briefly for it to become stable…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已重新连接，短暂等待其稳定…"
+          }
+        }
+      }
+    },
+    "%@ is no longer producing a routable Core Audio process.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 不再产生可路由的 Core Audio 进程。"
+          }
+        }
+      }
+    },
+    "%@ is now playing through %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在通过 %@ 播放。"
+          }
+        }
+      }
+    },
+    "%@ output volume": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 输出音量"
+          }
+        }
+      }
+    },
+    "%@ volume could not be changed: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法更改 %@ 音量：%@"
+          }
+        }
+      }
+    },
+    "%@ — unavailable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — 不可用"
+          }
+        }
+      }
+    },
+    "%@ → %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ → %@"
+          }
+        }
+      }
+    },
+    "%ld applications routed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已路由 %ld 个应用"
+          }
+        }
+      }
+    },
+    "%ld percent": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld%%"
+          }
+        }
+      }
+    },
+    "1 application routed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已路由 1 个应用"
+          }
+        }
+      }
+    },
+    "5% steps · Hold Shift for 1% precision": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5% 步进 · 按住 Shift 精细到 1%"
+          }
+        }
+      }
+    },
+    "A notification appears whenever an application's audio follows its window to a different output. Notification permission is requested the first time this is enabled.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当应用音频跟随窗口切换到其他输出时会显示通知。首次启用时会请求通知权限。"
+          }
+        }
+      }
+    },
+    "ACTIVE": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行中"
+          }
+        }
+      }
+    },
+    "About": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于"
+          }
+        }
+      }
+    },
+    "About AudioOrbit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于 AudioOrbit"
+          }
+        }
+      }
+    },
+    "Accessibility access lets AudioOrbit identify which display contains a window. Window titles and screen pixels are never read.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辅助功能权限用于判断窗口位于哪台显示器；AudioOrbit 不会读取窗口标题或屏幕像素。"
+          }
+        }
+      }
+    },
+    "Accessibility is enabled": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已启用辅助功能权限"
+          }
+        }
+      }
+    },
+    "Accessibility is required": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要辅助功能权限"
+          }
+        }
+      }
+    },
+    "Accessibility permission is required. Automatic routing was stopped and normal playback was restored.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要辅助功能权限，自动路由已停止并恢复正常播放。"
+          }
+        }
+      }
+    },
+    "Adjusts in 5 percent steps. Hold Shift for 1 percent steps.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以 5% 为步进调节；按住 Shift 可以 1% 精细调节。"
+          }
+        }
+      }
+    },
+    "All managed audio → %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有受管音频 → %@"
+          }
+        }
+      }
+    },
+    "Allow Again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新允许"
+          }
+        }
+      }
+    },
+    "Allow window location access": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许访问窗口位置"
+          }
+        }
+      }
+    },
+    "Approve the current AudioOrbit build in System Settings → Privacy & Security → Accessibility. If an older AudioOrbit entry is present, remove it once, then grant access again and press Recheck.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“系统设置 → 隐私与安全性 → 辅助功能”中批准当前 AudioOrbit 版本。如果存在旧版 AudioOrbit 条目，请先移除一次，然后重新授权并点击“重新检查”。"
+          }
+        }
+      }
+    },
+    "Audio output": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频输出"
+          }
+        }
+      }
+    },
+    "AudioOrbit can be removed at any time in System Settings → General → Login Items.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可随时在“系统设置 → 通用 → 登录项”中移除 AudioOrbit。"
+          }
+        }
+      }
+    },
+    "AudioOrbit could not allocate the bounded real-time audio buffer.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 无法分配有界实时音频缓冲区。"
+          }
+        }
+      }
+    },
+    "AudioOrbit could not confirm normal playback for %@. Keep AudioOrbit running while cleanup retries.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 无法确认 %@ 的播放已恢复正常。清理重试期间请保持 AudioOrbit 运行。"
+          }
+        }
+      }
+    },
+    "AudioOrbit could not finish restoring normal playback for %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 无法完成恢复 %@ 的正常播放。"
+          }
+        }
+      }
+    },
+    "AudioOrbit could not keep the route after the media helper restarted: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体辅助进程重启后，AudioOrbit 无法保留路由：%@"
+          }
+        }
+      }
+    },
+    "AudioOrbit could not request notification permission: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 无法请求通知权限：%@"
+          }
+        }
+      }
+    },
+    "AudioOrbit could not restore this route: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 无法恢复此路由：%@"
+          }
+        }
+      }
+    },
+    "AudioOrbit could not save the display mappings: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 无法保存显示器映射：%@"
+          }
+        }
+      }
+    },
+    "AudioOrbit could not update the launch-at-login setting: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 无法更新“登录时启动”设置：%@"
+          }
+        }
+      }
+    },
+    "AudioOrbit could not watch a routed output: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 无法监听已路由的输出：%@"
+          }
+        }
+      }
+    },
+    "AudioOrbit could not watch for hardware changes: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 无法监听硬件变化：%@"
+          }
+        }
+      }
+    },
+    "AudioOrbit found an unreadable display mapping file, preserved it for recovery, and loaded safe pass-through defaults.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 发现无法读取的显示器映射文件，已保留该文件供恢复，并加载安全的直通默认设置。"
+          }
+        }
+      }
+    },
+    "AudioOrbit is %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 状态：%@"
+          }
+        }
+      }
+    },
+    "AudioOrbit is disabled. Normal Mac audio is unchanged.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 已停用，Mac 仍使用正常的系统音频输出。"
+          }
+        }
+      }
+    },
+    "AudioOrbit needs Accessibility permission to see which display contains each application window.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 需要辅助功能权限，才能判断每个应用窗口位于哪台显示器。"
+          }
+        }
+      }
+    },
+    "AudioOrbit never routes these applications, including during Headphone Override. Allow an application again to resume automatic routing.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 不会路由这些应用（包括在耳机优先期间）。再次允许该应用即可恢复自动路由。"
+          }
+        }
+      }
+    },
+    "AudioOrbit uses Accessibility only to determine which display contains an application's window. It does not read window titles or screen pixels.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 仅使用辅助功能权限判断应用窗口位于哪台显示器，不会读取窗口标题或屏幕像素。"
+          }
+        }
+      }
+    },
+    "AudioOrbit — right-click to enable or disable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit — 右键可启用或停用"
+          }
+        }
+      }
+    },
+    "Automatic updates are disabled in this community fork. Download the latest build from GitHub Releases.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此社区分支已禁用自动更新，请前往 GitHub Releases 下载最新版本。"
+          }
+        }
+      }
+    },
+    "Checking for updates…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查更新…"
+          }
+        }
+      }
+    },
+    "Choose a headphone output before enabling the override.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用耳机优先前，请选择耳机输出。"
+          }
+        }
+      }
+    },
+    "Choose headphones": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择耳机"
+          }
+        }
+      }
+    },
+    "Choose the audio output that belongs to each screen. Screens without speakers can use another output or normal Mac audio.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为每块屏幕选择对应的音频输出。没有扬声器的屏幕可以映射到其他输出，或使用 Mac 默认音频。"
+          }
+        }
+      }
+    },
+    "Choose the output used for Headphone Override": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择耳机优先使用的输出"
+          }
+        }
+      }
+    },
+    "Choose where applications should play when their windows are on each display.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择应用窗口位于各显示器时应使用的音频输出。"
+          }
+        }
+      }
+    },
+    "Collapse output volume controls": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起输出音量控制"
+          }
+        }
+      }
+    },
+    "Community fork of AudioOrbit by Junxue Zhang.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由 Junxue Zhang 创建的 AudioOrbit 社区分支。"
+          }
+        }
+      }
+    },
+    "Completes setup and closes this window": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成设置并关闭此窗口"
+          }
+        }
+      }
+    },
+    "Copyright © 2026 Junxue Zhang. All rights reserved.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版权所有 © 2026 Junxue Zhang。保留所有权利。"
+          }
+        }
+      }
+    },
+    "Disable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用"
+          }
+        }
+      }
+    },
+    "Disable AudioOrbit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用 AudioOrbit"
+          }
+        }
+      }
+    },
+    "Disabled": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停用"
+          }
+        }
+      }
+    },
+    "Display audio outputs": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器音频输出"
+          }
+        }
+      }
+    },
+    "Displays": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器"
+          }
+        }
+      }
+    },
+    "Enable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用"
+          }
+        }
+      }
+    },
+    "Enable AudioOrbit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用 AudioOrbit"
+          }
+        }
+      }
+    },
+    "Expand output volume controls": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开输出音量控制"
+          }
+        }
+      }
+    },
+    "Finish": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "Follow Focused Window": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随前台窗口"
+          }
+        }
+      }
+    },
+    "Follow Window is off. Normal macOS playback is used.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“跟随窗口”已关闭，使用 macOS 正常播放。"
+          }
+        }
+      }
+    },
+    "Follow Window was turned off and normal playback was restored.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“跟随窗口”已关闭，并已恢复正常播放。"
+          }
+        }
+      }
+    },
+    "Followed the window to %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跟随窗口切换到 %@。"
+          }
+        }
+      }
+    },
+    "Following %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在跟随 %@"
+          }
+        }
+      }
+    },
+    "Following %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在跟随 %@。"
+          }
+        }
+      }
+    },
+    "Following %ld playing applications independently.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在独立跟随 %ld 个播放音频的应用。"
+          }
+        }
+      }
+    },
+    "Following 1 playing application.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在跟随 1 个播放音频的应用。"
+          }
+        }
+      }
+    },
+    "Forget": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘记"
+          }
+        }
+      }
+    },
+    "Forget %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘记 %@"
+          }
+        }
+      }
+    },
+    "Forget %@?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘记 %@？"
+          }
+        }
+      }
+    },
+    "Forget Display": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘记显示器"
+          }
+        }
+      }
+    },
+    "Forget this disconnected display and its audio mapping": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘记此已断开显示器的音频映射"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通用"
+          }
+        }
+      }
+    },
+    "Generate Preview": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成预览"
+          }
+        }
+      }
+    },
+    "Generate a report to inspect exactly what will be saved.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成报告以查看将保存的确切内容。"
+          }
+        }
+      }
+    },
+    "GitHub Releases…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub Releases…"
+          }
+        }
+      }
+    },
+    "Grant Accessibility permission before enabling Follow Window.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用“跟随窗口”前，请先授予辅助功能权限。"
+          }
+        }
+      }
+    },
+    "Grant Access…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "授权访问…"
+          }
+        }
+      }
+    },
+    "Grant Window Access before completing setup": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先授权窗口访问，再完成设置"
+          }
+        }
+      }
+    },
+    "Grant Window Access…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "授权窗口访问…"
+          }
+        }
+      }
+    },
+    "Granted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已授权"
+          }
+        }
+      }
+    },
+    "Grant…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "授权…"
+          }
+        }
+      }
+    },
+    "Headphone Override": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耳机优先"
+          }
+        }
+      }
+    },
+    "Headphone Override is active.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耳机优先已启用。"
+          }
+        }
+      }
+    },
+    "Headphone Override · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耳机优先 · %@"
+          }
+        }
+      }
+    },
+    "Headphone output": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耳机输出"
+          }
+        }
+      }
+    },
+    "IDLE": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空闲"
+          }
+        }
+      }
+    },
+    "If applications do not route after you answer the prompt, confirm that AudioOrbit is enabled in System Settings, then try playback again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果应答提示后应用仍未路由，请在系统设置中确认已启用 AudioOrbit，然后重试播放。"
+          }
+        }
+      }
+    },
+    "Ignore %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忽略 %@"
+          }
+        }
+      }
+    },
+    "Ignore this application": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忽略此应用"
+          }
+        }
+      }
+    },
+    "Ignored applications": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已忽略的应用"
+          }
+        }
+      }
+    },
+    "Its saved audio output will be removed. If you reconnect this display, AudioOrbit will add it again using System Default.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存的音频输出将被移除。如果重新连接此显示器，AudioOrbit 会以“系统默认”重新添加它。"
+          }
+        }
+      }
+    },
+    "Last display": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次显示器"
+          }
+        }
+      }
+    },
+    "Launch AudioOrbit at login": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录时启动 AudioOrbit"
+          }
+        }
+      }
+    },
+    "Left-click for routes and output volume. Right-click to enable, disable, or quit.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左键查看路由和输出音量，右键启用、停用或退出。"
+          }
+        }
+      }
+    },
+    "Let application audio follow its window across your displays.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让应用音频跟随窗口在多台显示器之间切换。"
+          }
+        }
+      }
+    },
+    "Map a display or configure Headphone Override first.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先映射显示器或配置耳机优先。"
+          }
+        }
+      }
+    },
+    "Map each display": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为每台显示器配置输出"
+          }
+        }
+      }
+    },
+    "NEEDS ATTENTION": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需处理"
+          }
+        }
+      }
+    },
+    "No Preview Yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未生成预览"
+          }
+        }
+      }
+    },
+    "No applications are ignored.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有已忽略的应用。"
+          }
+        }
+      }
+    },
+    "Normal playback could not be confirmed. AudioOrbit will retry cleanup.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认已恢复正常播放，AudioOrbit 将重试清理。"
+          }
+        }
+      }
+    },
+    "Normal playback is restored for %@, but AudioOrbit is retrying final Core Audio cleanup.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已为 %@ 恢复正常播放，但 AudioOrbit 正在重试最终的 Core Audio 清理。"
+          }
+        }
+      }
+    },
+    "Normal playback is restored. AudioOrbit will retry final Core Audio cleanup.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复正常播放，AudioOrbit 将重试最终的 Core Audio 清理。"
+          }
+        }
+      }
+    },
+    "Normal playback remains in place.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持正常播放。"
+          }
+        }
+      }
+    },
+    "Normal playback was restored for %@, but AudioOrbit is retrying final Core Audio cleanup.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已为 %@ 恢复正常播放，但 AudioOrbit 正在重试最终的 Core Audio 清理。"
+          }
+        }
+      }
+    },
+    "Normal playback was restored for %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已为 %@ 恢复正常播放。"
+          }
+        }
+      }
+    },
+    "Normal playback was restored, but Core Audio reported a cleanup issue: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复正常播放，但 Core Audio 报告了清理问题：%@"
+          }
+        }
+      }
+    },
+    "Not granted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未授权"
+          }
+        }
+      }
+    },
+    "Notifications are disabled in System Settings, so follow feedback will not appear.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统设置中已关闭通知，因此不会显示跟随反馈。"
+          }
+        }
+      }
+    },
+    "Notify when audio follows a window": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频跟随窗口时发送通知"
+          }
+        }
+      }
+    },
+    "Open GitHub Releases": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 GitHub Releases"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        }
+      }
+    },
+    "Open System Audio Settings…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开系统音频设置…"
+          }
+        }
+      }
+    },
+    "Open System Settings…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开系统设置…"
+          }
+        }
+      }
+    },
+    "Output Volume": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输出音量"
+          }
+        }
+      }
+    },
+    "Permission granted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已授权"
+          }
+        }
+      }
+    },
+    "Permission required": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要授权"
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "权限"
+          }
+        }
+      }
+    },
+    "Play audio in an application to create a route.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在应用中播放音频即可创建路由。"
+          }
+        }
+      }
+    },
+    "Playing applications will follow their windows after a short stable delay.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在播放的应用会在短暂稳定延迟后跟随其窗口。"
+          }
+        }
+      }
+    },
+    "Previously selected output — unavailable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前选择的输出 — 不可用"
+          }
+        }
+      }
+    },
+    "Quit AudioOrbit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出 AudioOrbit"
+          }
+        }
+      }
+    },
+    "RECONNECTING": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重连中"
+          }
+        }
+      }
+    },
+    "REMEMBERED": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记住"
+          }
+        }
+      }
+    },
+    "Re-anchor this route to the focused window now": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即将此路由重新锚定到前台窗口"
+          }
+        }
+      }
+    },
+    "Ready for playing applications": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待应用播放音频"
+          }
+        }
+      }
+    },
+    "Recheck": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新检查"
+          }
+        }
+      }
+    },
+    "Remembered route": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记住的路由"
+          }
+        }
+      }
+    },
+    "Requested when the first route starts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次启动路由时请求"
+          }
+        }
+      }
+    },
+    "Restoring display audio outputs.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在恢复显示器音频输出。"
+          }
+        }
+      }
+    },
+    "Restoring normal playback…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在恢复正常播放…"
+          }
+        }
+      }
+    },
+    "Retry Restoring Playback": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试恢复正常播放"
+          }
+        }
+      }
+    },
+    "Retry cleanup for %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试清理 %@"
+          }
+        }
+      }
+    },
+    "Retry restoring normal playback": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试恢复正常播放"
+          }
+        }
+      }
+    },
+    "Route restored to %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路由已恢复到 %@。"
+          }
+        }
+      }
+    },
+    "Routes": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频路由"
+          }
+        }
+      }
+    },
+    "STARTING": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动中"
+          }
+        }
+      }
+    },
+    "STOPPING": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止中"
+          }
+        }
+      }
+    },
+    "SWITCHING": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换中"
+          }
+        }
+      }
+    },
+    "Safari restarted its media helper; the route was kept alive.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari 重启了媒体辅助进程，路由已保留。"
+          }
+        }
+      }
+    },
+    "Safe to preview before sharing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享前可安全预览"
+          }
+        }
+      }
+    },
+    "Save AudioOrbit Support Report": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存 AudioOrbit 支持报告"
+          }
+        }
+      }
+    },
+    "Save Report…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存报告…"
+          }
+        }
+      }
+    },
+    "Select the output used by applications on %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择 %@ 上应用使用的输出"
+          }
+        }
+      }
+    },
+    "Send all managed audio to headphones when connected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接耳机时将所有受管音频发送到耳机"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置…"
+          }
+        }
+      }
+    },
+    "Shows a notification when a route switches to another output": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路由切换到其他输出时显示通知"
+          }
+        }
+      }
+    },
+    "Starts AudioOrbit automatically when you log in": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录时自动启动 AudioOrbit"
+          }
+        }
+      }
+    },
+    "Startup": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动"
+          }
+        }
+      }
+    },
+    "Step %ld: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %ld 步：%@"
+          }
+        }
+      }
+    },
+    "Stop and Ignore": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止并忽略"
+          }
+        }
+      }
+    },
+    "Stop and ignore this application": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止并忽略此应用"
+          }
+        }
+      }
+    },
+    "Support": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持"
+          }
+        }
+      }
+    },
+    "Support report": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持报告"
+          }
+        }
+      }
+    },
+    "Support report preview": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持报告预览"
+          }
+        }
+      }
+    },
+    "Support report saved.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持报告已保存。"
+          }
+        }
+      }
+    },
+    "System audio access": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统音频访问"
+          }
+        }
+      }
+    },
+    "Temporarily sends all managed application audio to the selected headphones": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "临时将所有受管应用音频发送到所选耳机"
+          }
+        }
+      }
+    },
+    "That audio output is no longer connected.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该音频输出已断开。"
+          }
+        }
+      }
+    },
+    "The output did not complete its safety ramp in time. The existing route was retained.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输出未及时完成安全渐变，已保留现有路由。"
+          }
+        }
+      }
+    },
+    "The process tap uses an unsupported format (%@). This spike currently requires 32-bit floating-point mono or stereo PCM.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进程音频捕获使用了不支持的格式（%@）。当前需要 32 位浮点单声道或立体声 PCM。"
+          }
+        }
+      }
+    },
+    "The report includes build, operating-system, resource, route-state and audio-buffer measurements. It excludes audio, application and device identities, display details, window titles, document paths and user file paths.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "报告包含版本、操作系统、资源、路由状态和音频缓冲区指标，不包含音频、应用与设备标识、显示器详情、窗口标题、文档路径或用户文件路径。"
+          }
+        }
+      }
+    },
+    "The route changed while an output switch was in progress. AudioOrbit safely cancelled the switch.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输出切换期间路由发生变化，AudioOrbit 已安全取消切换。"
+          }
+        }
+      }
+    },
+    "The route was stopped, but this process has no stable application identifier and cannot be ignored permanently.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路由已停止，但此进程没有稳定的应用标识，无法永久忽略。"
+          }
+        }
+      }
+    },
+    "The selected output did not report a usable sample rate. Reconnect it or choose another output.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选输出未报告可用的采样率，请重新连接或选择其他输出。"
+          }
+        }
+      }
+    },
+    "The selected output is not currently alive. Reconnect it, press Refresh, and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选输出当前不可用，请重新连接后重试。"
+          }
+        }
+      }
+    },
+    "The support report could not be saved.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存支持报告。"
+          }
+        }
+      }
+    },
+    "The window is transitioning or fullscreen. Keeping the last output.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口正在过渡或处于全屏，保持上一次输出。"
+          }
+        }
+      }
+    },
+    "This display is not connected. Its mapping is remembered until you forget it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此显示器未连接，映射会保留到您将其忘记。"
+          }
+        }
+      }
+    },
+    "Update check failed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查更新失败"
+          }
+        }
+      }
+    },
+    "Use System Default": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用系统默认"
+          }
+        }
+      }
+    },
+    "Use the menu-bar switch when setup is complete. The first route may also request System Audio Recording permission. AudioOrbit uses one output per application, so separate windows from the same app cannot play through different outputs.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成设置后，使用菜单栏开关启用。首次创建路由时可能还会请求系统音频录制权限。AudioOrbit 为每个应用使用一个输出，因此同一应用的多个窗口不能分别输出到不同设备。"
+          }
+        }
+      }
+    },
+    "Version %@ (%@)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %@（%@）"
+          }
+        }
+      }
+    },
+    "Version %@ is available on GitHub Releases.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub Releases 上有新版本 %@ 可用。"
+          }
+        }
+      }
+    },
+    "WAITING": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待中"
+          }
+        }
+      }
+    },
+    "Waiting for %@. Normal playback remains restored.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待 %@，仍保持正常播放。"
+          }
+        }
+      }
+    },
+    "Waiting for a playing application on a mapped display.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待在有映射的显示器上播放音频的应用。"
+          }
+        }
+      }
+    },
+    "Welcome to AudioOrbit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎使用 AudioOrbit"
+          }
+        }
+      }
+    },
+    "When the chosen output is connected, it temporarily overrides every display mapping. Disconnecting it restores normal window-following routes.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当所选输出连接时，它会临时覆盖所有显示器映射；断开后恢复正常跟随窗口的路由。"
+          }
+        }
+      }
+    },
+    "Window access": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口访问"
+          }
+        }
+      }
+    },
+    "Window access granted — setup can be completed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已获得窗口访问权限，可以完成设置。"
+          }
+        }
+      }
+    },
+    "Window access is required": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要窗口访问权限"
+          }
+        }
+      }
+    },
+    "Window access is required before setup can be completed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要窗口访问权限才能完成设置。"
+          }
+        }
+      }
+    },
+    "You're up to date.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已是最新版本。"
+          }
+        }
+      }
+    },
+    "disabled": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停用"
+          }
+        }
+      }
+    },
+    "enabled": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已启用"
+          }
+        }
+      }
+    },
+    "macOS asks for Screen & System Audio Recording access when AudioOrbit creates its first route. Audio is kept only in short-lived memory while it is sent to the selected output; it is never recorded, saved or transmitted.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AudioOrbit 创建首个路由时，macOS 会请求“屏幕与系统音频录制”权限。音频只在发送到所选输出期间短暂保存在内存中，绝不会被录制、保存或传输。"
+          }
+        }
+      }
+    },
+    "update available": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有可用更新"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
