@@ -2,7 +2,7 @@
 
 **Version:** 0.6.0 (build 30) · **Updated:** 2026-12-26
 
-> **Community fork note:** This fork adds universal playback-window anchoring (window-named anchors with CG surface identifiers for Chromium/Helium, Electron, Firefox and native multi-window apps; Safari keeps renderer-PID tracking), Simplified Chinese localization via `Localizable.xcstrings` / `InfoPlist.xcstrings`, and the ZQuant Workbench visual system. Sparkle and the upstream appcast are removed; updates are manual GitHub Releases. Section 8 below describes the upstream process and is retained for historical context.`
+> **Community fork note:** This fork adds universal playback-window anchoring (window-named anchors with CG surface identifiers for Chromium/Helium, Electron, Firefox and native multi-window apps; Safari keeps renderer-PID tracking), Simplified Chinese localization via `Localizable.xcstrings` / `InfoPlist.xcstrings`, and the ZQuant Workbench visual system. Sparkle and the upstream appcast are removed; updates are manual GitHub Releases. Section 8 below describes the upstream process and is retained for historical context.
 **Scope:** This is the single architecture document for AudioOrbit. It supersedes ADR-001 and the performance budgets document.
 
 ---
