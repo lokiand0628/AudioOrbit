@@ -1,76 +1,133 @@
-# AudioOrbit
+# AudioOrbit（社区中文版）
 
-AudioOrbit is a native macOS menu-bar app that sends each application's audio to the output mapped to the display containing its window. Multiple applications can play through different physical outputs simultaneously without changing the system default output.
+[English](README.en.md)
 
-> **Community fork (`lokiand0628/AudioOrbit`)**
->
-> Based on [snowzjx/AudioOrbit](https://github.com/snowzjx/AudioOrbit). This fork focuses on:
->
-> - **Multi-window playback anchoring** for Chromium-based browsers such as Helium/Chrome, Electron apps, Firefox and native multi-window apps. Previously only Safari/helper routes kept a playback window anchor; clicking another window of the same app could steal the route and move audio to that display's output. Every application now anchors to the window where playback started, and re-seeds on a genuinely new playback session.
-> - **Simplified Chinese localization** (`zh-Hans`, follows the system language) for the popover, onboarding, settings, notifications, permission prompts and AppKit menus.
-> - **ZQuant Workbench visual language** adapted from `zquant-workbench-design`: white/inset surfaces, 1px hairlines, compact 11.5/12/13/14/18/24 type scale, `#0878d1` action accent, 20/26/32pt control heights, and no card shadows or glass blur.
-> - **Self-contained distribution**: Sparkle auto-update is disabled so this build can never install an upstream binary over the localized UI. Builds are ad-hoc signed and published through this fork's [GitHub Releases](https://github.com/lokiand0628/AudioOrbit/releases). For local development, run the `AudioOrbit CI` workflow and download the `AudioOrbit-macOS` artifact, or `./scripts/build-release.sh`.
+AudioOrbit 是一个 macOS 菜单栏小工具：它把每个应用的音频发送到「该应用窗口所在显示器」对应的输出设备，让多台显示器可以各用各的扬声器/耳机，而不需要反复切换系统默认输出。
 
-## Key features
+本项目是 [snowzjx/AudioOrbit](https://github.com/snowzjx/AudioOrbit) 的社区分支，在 0.5.5 基础上做了下面这些主要改动。
 
-- Automatic display-to-audio-output routing for multiple applications.
-- Stable Safari and helper-process routing, including full-screen transitions, playback-window anchoring, and following a playing tab dragged to another window or display.
-- Playback-window anchoring for every application: moving the playing window moves its audio; clicking another window of the same application (including another Helium/Chromium window on a different display) leaves the route with the playing window.
-- Simplified Chinese and English UI following the system language.
-- Smooth live destination switching with sample-rate conversion and adaptive clock correction.
-- Persistent display mappings, remembered routes, and application-level ignore rules.
-- Headphone Override sends all managed audio to one selected device and restores display routing when it disconnects.
-- Physical-device volume controls when the output exposes a writable Core Audio volume control.
-- Optional launch at login from Settings → General.
-- Optional notification when an application's audio follows its window to a different output.
-- Manual updates through the fork's GitHub Releases page (menu bar → right-click → GitHub Releases…).
-- Safe pass-through when permission, capture, or destination failures occur.
-- Private by design: audio stays in bounded volatile memory and is never stored, transmitted, transcribed, or analyzed.
+---
 
-## Requirements
+## 我们主要改了什么
 
-- macOS 14.2 or later.
-- Accessibility permission for window location and focus.
-- System Audio Recording permission when the first route starts.
+### 1. 修复多窗口应用的音频跟随（核心功能）
 
-The bundle identifier remains `me.snowzjx.AudioOrbit` for data continuity with upstream. Community builds are ad-hoc signed so TCC permission entries may need to be removed and re-added after switching from the upstream Developer ID build.
+**原来的问题：**
 
-## Use AudioOrbit
+AudioOrbit 只有 Safari 和部分 WebKit 辅助进程能通过「渲染进程 PID」锚定播放窗口。Helium、Chrome/Chromium、Electron 应用、Firefox 以及普通多窗口原生应用没有这个字段，导致它们实际上从未真正锚定播放窗口——每次刷新都回退到「当前前台窗口」。
 
-1. Download the latest ZIP from this fork's [GitHub Releases](https://github.com/lokiand0628/AudioOrbit/releases), move AudioOrbit to Applications, and open it. Community builds are ad-hoc signed (not notarized): on first launch use **Control-click → Open** if Gatekeeper prompts, and re-grant Accessibility + System Audio Recording permissions because the signature identity differs from the upstream notarized build.
-2. Open **Settings → Displays** and map each display to a physical audio output. Choose **Use System Default** to leave a display unmanaged.
-3. Grant and recheck Accessibility permission in **Settings → Permissions**.
-4. Enable AudioOrbit from the menu-bar popover and start playback.
+**典型场景：**
 
-Moving the selected window to another mapped display moves its audio after a short stable delay. Removing a route permanently ignores that application until **Settings → General → Allow Again** is selected.
+1. 笔记本外接 LG 显示器，两边各有一个 Helium 窗口；
+2. 在 LG 显示器上的 Helium 窗口播放 B 站视频；
+3. 把光标移回笔记本，点击内屏上的另一个 Helium 窗口浏览网页。
 
-Safari media routes stay anchored to the window where playback began, so using another Safari window does not move established audio. Dragging the playing tab into another window — including tearing it off into a new window on another display — follows the audio to the destination window after a short dwell. Pausing and resuming the same video keeps the audio where it was. Safari does not expose reliable public per-tab audio ownership, so simultaneous tabs or background autoplay can remain ambiguous.
+修改前：虽然视频还在 LG 上播放，音频却会跟着焦点切到笔记本内置扬声器。  
+修改后：音频继续留在 LG 显示器对应的输出；点击同一应用的其他窗口不会抢走声音。真正把播放窗口拖到另一台显示器时，音频仍会跟着窗口走。
 
-## Build and test
+**本次做法：**
 
-Open `AudioOrbit.xcodeproj` and run the **AudioOrbit** scheme with Xcode 27. CI tests and release builds use GitHub's `xcode-27` runner with Xcode 27.0. The fork no longer depends on Sparkle.
+- 所有应用（不再只限 Safari/辅助进程）在开始播放时锚定播放窗口；
+- Safari 保留渲染进程 PID 追踪，以继续正确处理标签页拖拽、全屏切换等场景；
+- 非 Safari 应用优先用 Core Graphics 窗口编号作为唯一、稳定的窗口标识，避免某些应用所有窗口共用同一个 AX 标识符（例如 `_NS:31`）导致窗口混淆；
+- 播放会话真正重新开始（静音一段时间后再次出声）时重新锚定到当前播放窗口；
+- 锚定窗口关闭或消失时自动释放，下一轮重新选择；
+- 右键路由 →「跟随前台窗口」现在对所有自动路由可用，可手动重新锚定。
+
+> 说明：AudioOrbit 仍按「应用进程」路由，一个应用同一时间只能走一个输出。同一应用多个窗口同时播放不同内容时，无法分别送往不同设备；本修复保证的是「播放窗口」不会因为点击同应用其他窗口而被切走。
+
+### 2. 简体中文本地化
+
+- 界面跟随系统语言，自动在简体中文 / English 之间切换。
+- 覆盖弹出面板、引导页、设置五个标签页、菜单栏右键菜单、通知、错误/状态提示、权限说明。
+- 权限提示文案通过 `InfoPlist.xcstrings` 中文化。
+- 共 195 个本地化键（`AudioOrbit/Localizable.xcstrings`）。
+
+### 3. 采用 ZQuant Workbench 视觉风格
+
+参考 `zquant-workbench-design` 设计系统，替换原来的 Liquid Glass / 毛玻璃风格：
+
+- 白色 / `#fafafa` 浅灰表面、1px 细线分隔、浮层才用阴影；
+- 紧凑字号：11.5 / 12 / 13 / 14 / 18 / 24；
+- 单一主操作蓝 `#0878d1`；
+- 20 / 26 / 32pt 控件高度，8 / 12 / 16pt 间距；
+- 同时提供深色模式 token。
+
+### 4. 独立分发，避免被上游自动更新覆盖
+
+- 移除 Sparkle 依赖、上游 appcast 地址与 EdDSA 公钥；
+- 不再后台检查更新，社区版不会被上游版本替换；
+- 更新改为通过本仓库的 GitHub Releases 手动下载；
+- 菜单栏右键新增「GitHub Releases…」，设置 → 关于页提供 Releases 链接。
+
+---
+
+## 与原版的关系
+
+- 基于 `snowzjx/AudioOrbit` v0.5.5（build 29）修改，版本号为 `0.6.0 (30)`。
+- 为保留原有配置与显示器映射，Bundle ID 继续使用 `me.snowzjx.AudioOrbit`。
+- 本分支构建为 **ad-hoc 签名、未公证**（没有 Apple Developer ID 证书），首次打开可能需要右键 → 打开。
+- 签名身份与上游 Developer ID 不同，从上游版切换过来后需要重新授权：
+
+  1. 打开「系统设置 → 隐私与安全性 → 辅助功能」；
+  2. 删除旧的 AudioOrbit 条目，再重新添加 `/Applications/AudioOrbit.app` 并打开开关；
+  3. 首次开始路由时按提示允许「屏幕与系统音频录制」；
+  4. 在菜单栏面板中重新启用「跟随窗口」。
+
+  如果界面仍显示未授权，重新打开一次应用或点击设置中的「重新检查」。
+
+---
+
+## 安装
+
+1. 前往 [GitHub Releases](https://github.com/lokiand0628/AudioOrbit/releases) 下载最新的 `AudioOrbit-macOS.zip`（可对照 `.sha256` 校验）。
+2. 解压后把 `AudioOrbit.app` 拖入「应用程序」。
+3. 打开应用，按上一节完成辅助功能与系统音频授权。
+4. 在设置 → 显示器中，为每台显示器选择对应的音频输出。
+5. 从菜单栏启用 AudioOrbit，在任意应用中播放声音即可。
+
+系统要求：macOS 14.2 或更高版本。
+
+---
+
+## 从源码构建与测试
+
+需要 Xcode 27（项目使用 macOS 27 SDK 与 Swift 6.4 工具链）。
 
 ```sh
-# Local ad-hoc build (Xcode 27)
+# 单元测试 + E2E 工具测试
+python3 -m unittest discover -s tools/e2e/tests -v
+
+TEST_INFO_PLIST="$TMPDIR/AudioOrbit-TestHost-Info.plist"
+cp Config/Info.plist "$TEST_INFO_PLIST"
+plutil -replace LSMultipleInstancesProhibited -bool NO "$TEST_INFO_PLIST"
+xcodebuild \
+  -project AudioOrbit.xcodeproj \
+  -scheme AudioOrbit \
+  -configuration Debug \
+  -destination 'platform=macOS' \
+  INFOPLIST_FILE="$TEST_INFO_PLIST" \
+  test
+
+# 本地打一个 ad-hoc 签名的发布包
 ./scripts/build-release.sh
-
-# Or use GitHub Actions
-# push any branch -> CI runs tests and uploads the AudioOrbit-macOS artifact
-# push a v* tag    -> additionally creates a GitHub Release with the ZIP + SHA-256
 ```
 
-```sh
-xcodebuild -project AudioOrbit.xcodeproj -scheme AudioOrbit test
-```
+GitHub Actions（`.github/workflows/ci.yml`）：
 
-The app suite contains 77 tests, and the smoke framework has 19 Python checks; both suites are included in GitHub-hosted CI. A separate Safari smoke runner automates display-to-display drags and verifies the actual audio renderer output in software. Its first live A → B → A and silent-window focus run passed. Live smoke tests need a local or dedicated self-hosted Mac with two displays and outputs; see [setup, commands, and CI coverage](tools/e2e/README.md).
+- 每次 push / PR：运行全部测试，并上传 `AudioOrbit-macOS` 构建产物；
+- 推送 `v*` 标签：在测试通过后创建 GitHub Release（ZIP + SHA-256）。
 
-## Documentation
+---
 
-- [Product specification](PROJECT_SPEC.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Automated display-following test design](docs/AUTOMATED_TESTING.md)
+## 目录与文档
 
-## Credits
+- [English README](README.en.md)
+- [架构说明](docs/ARCHITECTURE.md)
+- [产品规范](PROJECT_SPEC.md)
+- [自动化显示跟随测试设计](docs/AUTOMATED_TESTING.md)
+- [更新记录](CHANGELOG.md)
 
-Original AudioOrbit by [Junxue Zhang (snowzjx)](https://github.com/snowzjx/AudioOrbit). Community fork maintained by [lokiand0628](https://github.com/lokiand0628).
+## 致谢
+
+原项目 [AudioOrbit](https://github.com/snowzjx/AudioOrbit) 由 Junxue Zhang（snowzjx）开发。本仓库是社区分支，主要改动为多窗口音频跟随修复、中文本地化与 ZQuant Workbench 界面风格。
