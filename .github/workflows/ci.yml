@@ -8,20 +8,23 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  test:
+  test-and-build:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
+
       - name: Show Xcode and macOS SDK versions
         run: |
           xcode-select -p
           xcodebuild -version
           xcrun --sdk macosx --show-sdk-version
+
       - name: Test desktop runner assertions and local fixture server
         run: python3 -m unittest discover -s tools/e2e/tests -v
+
       - name: Build and test
         run: |
           TEST_INFO_PLIST="$RUNNER_TEMP/AudioOrbit-TestHost-Info.plist"
@@ -36,19 +39,7 @@ jobs:
             INFOPLIST_FILE="$TEST_INFO_PLIST" \
             test
 
-  build:
-    needs: test
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Show Xcode and macOS SDK versions
-        run: |
-          xcode-select -p
-          xcodebuild -version
-          xcrun --sdk macosx --show-sdk-version
-
-      - name: Build community application (ad-hoc signed)
+      - name: Build release application (ad-hoc signed)
         run: |
           xcodebuild build \
             -project AudioOrbit.xcodeproj \
@@ -74,6 +65,7 @@ jobs:
           find "$APP_PATH/Contents/Resources" -maxdepth 3 -type f | sort || true
           test -f "$APP_PATH/Contents/Resources/zh-Hans.lproj/Localizable.strings"
           plutil -p "$APP_PATH/Contents/Info.plist"
+          mkdir -p build
           ditto -c -k --keepParent "$APP_PATH" build/AudioOrbit-macOS.zip
           shasum -a 256 build/AudioOrbit-macOS.zip | tee build/AudioOrbit-macOS.zip.sha256
           mkdir -p build/app
@@ -88,22 +80,8 @@ jobs:
             build/AudioOrbit-macOS.zip.sha256
             build/app/AudioOrbit.app
 
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, build]
-    runs-on: macos-26
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Download application artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: AudioOrbit-macOS
-          path: build
-
       - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -112,4 +90,4 @@ jobs:
             build/AudioOrbit-macOS.zip.sha256 \
             --verify-tag \
             --generate-notes \
-            --title "AudioOrbit $GITHUB_REF_NAME · 社区中文版"
+            --title "AudioOrbit $GITHUB_REF_NAME"
