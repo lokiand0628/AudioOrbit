@@ -1,4 +1,4 @@
-# AudioOrbit (Community Edition)
+# AudioOrbit (Community Fork)
 
 [简体中文](README.md)
 

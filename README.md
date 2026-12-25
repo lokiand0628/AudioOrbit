@@ -1,4 +1,4 @@
-# AudioOrbit（社区中文版）
+# AudioOrbit（社区分支）
 
 [English](README.en.md)
 
