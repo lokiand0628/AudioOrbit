@@ -2,7 +2,7 @@
 
 **Version:** 0.6.0 (build 30) · **Updated:** 2026-12-26
 
-> **Community fork note:** This fork adds universal playback-window anchoring (window-named anchors with CG surface identifiers for Chromium/Helium, Electron, Firefox and native multi-window apps; Safari keeps renderer-PID tracking), Simplified Chinese localization via `Localizable.xcstrings` / `InfoPlist.xcstrings`, and the ZQuant Workbench visual system. Sparkle and the upstream appcast are removed; updates are manual GitHub Releases. Section 8 below describes the upstream process and is retained for historical context.
+> **Fork note:** This fork adds universal playback-window anchoring (window-named anchors with CG surface identifiers for Chromium/Helium, Electron, Firefox and native multi-window apps; Safari keeps renderer-PID tracking), Simplified Chinese localization via `Localizable.xcstrings` / `InfoPlist.xcstrings`, and the ZQuant Workbench visual system. Sparkle and the upstream appcast are removed; updates are manual GitHub Releases. Section 8 below describes the upstream process and is retained for historical context.
 **Scope:** This is the single architecture document for AudioOrbit. It supersedes ADR-001 and the performance budgets document.
 
 ---
@@ -257,7 +257,7 @@ silent tap with a playing same-owner process:  route metrics → 3 s silence + e
 
 ## 8. Updates and distribution
 
-> **Community fork:** Sparkle is removed from the project (no SPM dependency, no feed/key in Info.plist). CI builds an ad-hoc signed app on every push and uploads the `AudioOrbit-macOS` artifact; `v*` tags publish it to GitHub Releases. The upstream notes below are kept for reference only.
+> **Fork:** Sparkle is removed from the project (no SPM dependency, no feed/key in Info.plist). CI builds an ad-hoc signed app on every push and uploads the `AudioOrbit-macOS` artifact; `v*` tags publish it to GitHub Releases. The upstream notes below are kept for reference only.
 
 - **Sparkle 2.9.5** (SPM): SUFeedURL → the GitHub appcast tag asset; the EdDSA private key lives in the keychain (account ed25519) and the public key is embedded as SUPublicEDKey in Info.plist.
 - **CI (triggered by v* tags):** test → archive (Developer ID) → re-sign Sparkle's nested components (Updater.app / Autoupdate / Downloader.xpc / Installer.xpc) → notarize + staple → zip → generate appcast upload → create Release.

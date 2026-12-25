@@ -1,10 +1,10 @@
-# AudioOrbit (Community Fork)
+# AudioOrbit
 
 [简体中文](README.md)
 
 AudioOrbit is a macOS menu-bar utility that routes each application's audio to the output device mapped to the display containing its window. Several applications can play through different physical outputs at the same time without changing the system default output.
 
-This repository is a community fork of [snowzjx/AudioOrbit](https://github.com/snowzjx/AudioOrbit) based on 0.5.5.
+This repository is based on [snowzjx/AudioOrbit](https://github.com/snowzjx/AudioOrbit) 0.5.5 with the following changes.
 
 ## What this fork changes
 
@@ -86,4 +86,4 @@ CI (`.github/workflows/ci.yml`) runs tests and uploads the `AudioOrbit-macOS` ar
 
 ## Credits
 
-Original AudioOrbit by Junxue Zhang (snowzjx). Community fork maintained by lokiand0628.
+Original AudioOrbit by Junxue Zhang (snowzjx). Fork maintained by lokiand0628.

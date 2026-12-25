@@ -1,10 +1,10 @@
-# AudioOrbit（社区分支）
+# AudioOrbit
 
 [English](README.en.md)
 
 AudioOrbit 是一个 macOS 菜单栏小工具：它把每个应用的音频发送到「该应用窗口所在显示器」对应的输出设备，让多台显示器可以各用各的扬声器/耳机，而不需要反复切换系统默认输出。
 
-本项目是 [snowzjx/AudioOrbit](https://github.com/snowzjx/AudioOrbit) 的社区分支，在 0.5.5 基础上做了下面这些主要改动。
+本项目基于 [snowzjx/AudioOrbit](https://github.com/snowzjx/AudioOrbit) 0.5.5，在其基础上做了下面这些主要改动。
 
 ---
 
@@ -130,4 +130,4 @@ GitHub Actions（`.github/workflows/ci.yml`）：
 
 ## 致谢
 
-原项目 [AudioOrbit](https://github.com/snowzjx/AudioOrbit) 由 Junxue Zhang（snowzjx）开发。本仓库是社区分支，主要改动为多窗口音频跟随修复、中文本地化与 ZQuant Workbench 界面风格。
+原项目 [AudioOrbit](https://github.com/snowzjx/AudioOrbit) 由 Junxue Zhang（snowzjx）开发。本仓库基于原项目修改，主要改动为多窗口音频跟随修复、中文本地化与 ZQuant Workbench 界面风格。
