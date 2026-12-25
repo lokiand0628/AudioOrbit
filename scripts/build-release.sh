@@ -5,8 +5,8 @@ script_dir="${0:A:h}"
 project_root="${script_dir:h}"
 derived_data="${AUDIOORBIT_DERIVED_DATA:-${project_root}/build/DerivedData}"
 output_directory="${AUDIOORBIT_OUTPUT_DIRECTORY:-${project_root}/build}"
-version="${AUDIOORBIT_VERSION:-0.6.0}"
-build_number="${AUDIOORBIT_BUILD_NUMBER:-30}"
+version="${AUDIOORBIT_VERSION:-0.6.1}"
+build_number="${AUDIOORBIT_BUILD_NUMBER:-31}"
 
 mkdir -p "${output_directory}"
 

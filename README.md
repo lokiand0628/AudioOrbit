@@ -64,7 +64,7 @@ AudioOrbit 只有 Safari 和部分 WebKit 辅助进程能通过「渲染进程 P
 
 ## 与原版的关系
 
-- 基于 `snowzjx/AudioOrbit` v0.5.5（build 29）修改，版本号为 `0.6.0 (30)`。
+- 基于 `snowzjx/AudioOrbit` v0.5.5（build 29）修改，版本号为 `0.6.1 (31)`。
 - 为保留原有配置与显示器映射，Bundle ID 继续使用 `me.snowzjx.AudioOrbit`。
 - 本分支构建为 **ad-hoc 签名、未公证**（没有 Apple Developer ID 证书），首次打开可能需要右键 → 打开。
 - 签名身份与上游 Developer ID 不同，从上游版切换过来后需要重新授权：

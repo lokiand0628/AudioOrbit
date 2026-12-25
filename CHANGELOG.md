@@ -1,5 +1,14 @@
 # 更新记录
 
+## 0.6.1 (build 31) · 2026-12-26
+
+### 修复
+
+- 识别窗口标题中的播放音频标记（Helium/Chromium 的「正在播放音频」/`🔊`），优先锚定真正正在播放的窗口；不再因为旧锚点停留在同应用的另一个窗口而需要手动开关 AudioOrbit 才生效。
+- 长时间静音挂起路由时释放窗口锚点，重新播放时按当前窗口重新选择。
+- 监听 `kAXTitleChangedNotification`，播放/暂停状态变化后更快刷新路由证据。
+- ad-hoc 构建改用稳定的 designated requirement（identifier + `AudioOrbitLocalDevelopmentIdentity`），后续覆盖安装无需重新授权。
+
 ## 0.6.0 (build 30) · 2026-12-26
 
 ### 修复

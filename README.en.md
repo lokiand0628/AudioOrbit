@@ -20,6 +20,9 @@ Previously only Safari and WebKit helper processes could anchor playback to a wi
 - Safari keeps renderer-PID tracking for tab teardown and full-screen transitions.
 - Non-Safari windows prefer the unique Core Graphics window number as a stable identifier, avoiding duplicated AX identifiers such as `_NS:31`.
 - A genuinely new playback session re-seeds the anchor; a vanished anchor window is released and re-selected on the next pass.
+- Window titles that report active playback (for example Helium/Chromium’s localized “Playing audio” marker and `🔊`) are authoritative: an old anchor on another window of the same app is replaced by the window actually playing, while manual “Follow Focused Window” pins still win.
+- Long silence releases the window anchor so playback resuming in another window re-seeds there.
+- Ad-hoc signing now uses a stable designated requirement (`identifier` + `AudioOrbitLocalDevelopmentIdentity`) so future updates keep the granted Accessibility permission.
 - Right-click → “Follow Focused Window” is available for all automatic routes.
 
 Note: routing remains per application process, so one application still uses one output at a time.
@@ -38,7 +41,7 @@ Sparkle, the upstream appcast URL and EdDSA public key are removed so an upstrea
 
 ## Relationship to upstream
 
-- Based on `snowzjx/AudioOrbit` v0.5.5 (build 29); version `0.6.0 (30)`.
+- Based on `snowzjx/AudioOrbit` v0.5.5 (build 29); version `0.6.1 (31)`.
 - The Bundle ID stays `me.snowzjx.AudioOrbit` to keep existing configuration and display mappings.
 - Builds are ad-hoc signed, not notarized (no Developer ID certificate). Right-click → Open on first launch if Gatekeeper blocks it.
 - Because the signature identity differs from upstream, permissions must be re-granted after switching: remove the old AudioOrbit entry from System Settings → Privacy & Security → Accessibility, add `/Applications/AudioOrbit.app` again and enable it; allow Screen & System Audio Recording on the first route; then enable Follow Window in the menu-bar popover. If the UI still reports missing permission, reopen the app or press Recheck in Settings.
