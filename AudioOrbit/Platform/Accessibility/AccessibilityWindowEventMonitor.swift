@@ -64,6 +64,7 @@ final class AccessibilityWindowEventMonitor {
         kAXWindowMovedNotification,
         kAXWindowResizedNotification,
         kAXUIElementDestroyedNotification,
+        kAXTitleChangedNotification,
     ]
 
     func start() throws {

@@ -37,6 +37,11 @@ struct WindowCandidateSnapshot: Equatable, Sendable {
     /// belongs to the application's real window.
     var isSurfaceOnly = false
     var webViewProcessID: pid_t?
+    /// True when the window itself reports that it is currently playing
+    /// audio (for example Helium/Chromium appends a localized "playing
+    /// audio" marker and `🔊` to the window title). This is stronger
+    /// evidence of the playback window than focus or a stale anchor.
+    var isPlayingAudio = false
 }
 
 struct WindowDisplayEvidence: Equatable, Sendable {
@@ -71,7 +76,8 @@ enum WindowDisplayPolicy {
         displays: [DisplaySnapshot],
         preferredWindowIdentifier: String? = nil,
         preferredRendererPID: pid_t? = nil,
-        allowsUnverifiedFullscreenPresentation: Bool = false
+        allowsUnverifiedFullscreenPresentation: Bool = false,
+        allowsMediaIndicatorSelection: Bool = true
     ) -> (window: WindowCandidateSnapshot, source: WindowSelectionSource)? {
         let eligible = candidates.filter { candidate in
             // Safari's fullscreen presentation is an AXDialog (non-standard
@@ -195,6 +201,40 @@ enum WindowDisplayPolicy {
                 .sorted(by: stableWindowOrder)
                 .first {
                 return (currentReporter, .routeAnchor)
+            }
+        }
+
+        // A window that explicitly reports audio playback (Helium/Chromium
+        // expose a localized "playing audio" title marker) is authoritative
+        // even when an older anchor points at another window of the same
+        // application. Keep the current anchor if it is itself reporting
+        // playback so two simultaneously playing windows do not flap.
+        if allowsMediaIndicatorSelection {
+            let playing = eligible.filter(\.isPlayingAudio)
+            if !playing.isEmpty {
+                if let preferredWindowIdentifier,
+                   let current = playing.first(where: {
+                       $0.stableIdentifier == preferredWindowIdentifier
+                   }) {
+                    return (current, .routeAnchor)
+                }
+                if let focused = playing.first(where: \.isFocused) {
+                    return (focused, .mediaIndicator)
+                }
+                if let main = playing.first(where: \.isMain) {
+                    return (main, .mediaIndicator)
+                }
+                if let largest = playing.max(by: { lhs, rhs in
+                    let lhsArea = visibleArea(of: lhs.frame, on: displays)
+                    let rhsArea = visibleArea(of: rhs.frame, on: displays)
+                    if lhsArea != rhsArea { return lhsArea < rhsArea }
+                    if lhs.frontToBackIndex != rhs.frontToBackIndex {
+                        return lhs.frontToBackIndex > rhs.frontToBackIndex
+                    }
+                    return lhs.stableIdentifier > rhs.stableIdentifier
+                }) {
+                    return (largest, .mediaIndicator)
+                }
             }
         }
 

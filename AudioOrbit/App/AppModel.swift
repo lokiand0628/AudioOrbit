@@ -1534,6 +1534,7 @@ final class AppModel: ObservableObject {
             UUID?,
             String?,
             pid_t?,
+            Bool,
             Bool
         )] = sourceAssociations.map { request in
                 let source = request.source
@@ -1573,13 +1574,17 @@ final class AppModel: ObservableObject {
                 let allowsUnverifiedFullscreenPresentation = association.map {
                     sourceCountByOwnerPID[$0.windowOwner.pid] == 1
                 } ?? false
+                let allowsMediaIndicatorSelection = !(
+                    automaticTracking[source.pid]?.manualAnchorOverride ?? false
+                )
                 return (
                     source,
                     association,
                     committedDisplayUUID,
                     preferredWindowIdentifier,
                     preferredRendererPID,
-                    allowsUnverifiedFullscreenPresentation
+                    allowsUnverifiedFullscreenPresentation,
+                    allowsMediaIndicatorSelection
                 )
             }
         var evidenceResults: [(
@@ -1594,7 +1599,7 @@ final class AppModel: ObservableObject {
                 WindowDisplayEvidence?
             ).self
         ) { group in
-            for (source, association, committedDisplayUUID, preferredWindowIdentifier, preferredRendererPID, allowsUnverifiedFullscreenPresentation)
+            for (source, association, committedDisplayUUID, preferredWindowIdentifier, preferredRendererPID, allowsUnverifiedFullscreenPresentation, allowsMediaIndicatorSelection)
                 in evidenceRequests {
                 let cachedEvidence: WindowDisplayEvidence?
                 if let association {
@@ -1631,7 +1636,9 @@ final class AppModel: ObservableObject {
                         preferredWindowIdentifier: preferredWindowIdentifier,
                         preferredRendererPID: preferredRendererPID,
                         allowsUnverifiedFullscreenPresentation:
-                            allowsUnverifiedFullscreenPresentation
+                            allowsUnverifiedFullscreenPresentation,
+                        allowsMediaIndicatorSelection:
+                            allowsMediaIndicatorSelection
                     )
                     return (source, association, evidence)
                 }
@@ -1912,6 +1919,15 @@ final class AppModel: ObservableObject {
                            webViewProcessIDsByWindow: pidMap
                        ) {
                     targetID = reporter != anchorID ? reporter : nil
+                } else if let selectedID = evidence.selectedWindowIdentifier,
+                          evidence.selectionSource == .mediaIndicator,
+                          selectedID != anchorID {
+                    // The window itself reports that it is playing audio
+                    // (Helium/Chromium title indicator). Follow that window
+                    // even when a previous playback session left the anchor
+                    // on another window; this removes the need to toggle
+                    // AudioOrbit off/on before playback routes correctly.
+                    targetID = selectedID
                 } else if anchorID == nil {
                     // First adoption: seed from the window selected at
                     // playback start. Safari waits for WebKit renderer
@@ -2875,6 +2891,14 @@ final class AppModel: ObservableObject {
             state.candidateDisplayUUID = nil
             state.decisionTask?.cancel()
             state.decisionTask = nil
+            // Long silence ends the playback session for applications
+            // without a renderer identity. Drop the window anchor so audio
+            // resuming in a different window re-seeds from that window
+            // instead of staying pinned to the old one.
+            if state.anchoredWebViewProcessID == nil {
+                state.committedWindowIdentifier = nil
+                state.manualAnchorOverride = false
+            }
         }
         await stopRoute(routeID, preserveAutomaticMode: true)
     }

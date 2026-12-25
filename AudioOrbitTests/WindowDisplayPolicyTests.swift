@@ -646,6 +646,75 @@ final class WindowDisplayPolicyTests: XCTestCase {
         XCTAssertEqual(Set(duplicatedWithoutSurfaces).count, 3)
     }
 
+    func testPlayingAudioWindowOverridesStaleAnchor() {
+        let laptop = display(
+            "00000000-0000-0000-0000-000000000001",
+            name: "Laptop",
+            frame: .init(x: 0, y: 0, width: 1_800, height: 1_169)
+        )
+        let external = display(
+            "00000000-0000-0000-0000-000000000002",
+            name: "LG",
+            frame: .init(x: 1_800, y: -723, width: 2_560, height: 1_440)
+        )
+        let laptopWindow = window(
+            "cg:11512",
+            frame: .init(x: 0, y: 39, width: 1_800, height: 1_063),
+            isFocused: true
+        )
+        let playingWindow = window(
+            "cg:16942",
+            frame: .init(x: 1_800, y: -693, width: 2_560, height: 1_410),
+            isPlayingAudio: true
+        )
+
+        // A stale anchor on the laptop window must not keep the route there
+        // when the external window reports active playback.
+        let selection = WindowDisplayPolicy.selectWindow(
+            from: [laptopWindow, playingWindow],
+            displays: [laptop, external],
+            preferredWindowIdentifier: "cg:11512"
+        )
+        XCTAssertEqual(selection?.window.stableIdentifier, "cg:16942")
+        XCTAssertEqual(selection?.source, .mediaIndicator)
+
+        // If the anchor already reports playback it stays selected.
+        let anchoredSelection = WindowDisplayPolicy.selectWindow(
+            from: [laptopWindow, playingWindow],
+            displays: [laptop, external],
+            preferredWindowIdentifier: "cg:16942"
+        )
+        XCTAssertEqual(anchoredSelection?.window.stableIdentifier, "cg:16942")
+        XCTAssertEqual(anchoredSelection?.source, .routeAnchor)
+
+        // Manual "Follow Focused Window" pins suppress indicator takeover.
+        let manualSelection = WindowDisplayPolicy.selectWindow(
+            from: [laptopWindow, playingWindow],
+            displays: [laptop, external],
+            preferredWindowIdentifier: "cg:11512",
+            allowsMediaIndicatorSelection: false
+        )
+        XCTAssertEqual(manualSelection?.window.stableIdentifier, "cg:11512")
+        XCTAssertEqual(manualSelection?.source, .routeAnchor)
+    }
+
+    func testPlayingAudioTitleIndicators() {
+        XCTAssertTrue(AccessibilityWindowDiscovery.titleIndicatesPlayingAudio(
+            "斯蒂尔曼法 - 正在播放音频 - Helium"
+        ))
+        XCTAssertTrue(AccessibilityWindowDiscovery.titleIndicatesPlayingAudio(
+            "视频标题🔊"
+        ))
+        XCTAssertTrue(AccessibilityWindowDiscovery.titleIndicatesPlayingAudio(
+            "Bilibili - Playing audio - Helium"
+        ))
+        XCTAssertFalse(AccessibilityWindowDiscovery.titleIndicatesPlayingAudio(
+            "apps - Pi Web"
+        ))
+        XCTAssertFalse(AccessibilityWindowDiscovery.titleIndicatesPlayingAudio(nil))
+        XCTAssertFalse(AccessibilityWindowDiscovery.titleIndicatesPlayingAudio(""))
+    }
+
     private func display(
         _ uuid: String,
         name: String = "Display",
@@ -668,7 +737,8 @@ final class WindowDisplayPolicyTests: XCTestCase {
         isFocused: Bool = false,
         isMain: Bool = false,
         isMinimized: Bool = false,
-        isNormal: Bool = true
+        isNormal: Bool = true,
+        isPlayingAudio: Bool = false
     ) -> WindowCandidateSnapshot {
         WindowCandidateSnapshot(
             stableIdentifier: id,
@@ -677,7 +747,8 @@ final class WindowDisplayPolicyTests: XCTestCase {
             isMain: isMain,
             isMinimized: isMinimized,
             isNormalWindow: isNormal,
-            frontToBackIndex: 0
+            frontToBackIndex: 0,
+            isPlayingAudio: isPlayingAudio
         )
     }
 }

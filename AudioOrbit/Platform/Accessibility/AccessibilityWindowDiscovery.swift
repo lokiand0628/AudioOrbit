@@ -38,7 +38,8 @@ struct AccessibilityWindowDiscovery {
         committedDisplayUUID: UUID? = nil,
         preferredWindowIdentifier: String? = nil,
         preferredRendererPID: pid_t? = nil,
-        allowsUnverifiedFullscreenPresentation: Bool = false
+        allowsUnverifiedFullscreenPresentation: Bool = false,
+        allowsMediaIndicatorSelection: Bool = true
     ) -> WindowDisplayEvidence {
         let application = AXUIElementCreateApplication(windowOwner.pid)
         let focusedWindow = elementAttribute(application, kAXFocusedWindowAttribute as CFString)
@@ -93,6 +94,10 @@ struct AccessibilityWindowDiscovery {
             to: windowFrames,
             surfaces: surfaceCandidates
         )
+        let surfaceByID = Dictionary(
+            surfaceCandidates.map { ($0.stableIdentifier, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
         let assignedSurfaceIdentifiers = Set(surfaceAssignments.values)
         let requiresOnScreenSurface = WindowRouteAffinityPolicy
             .pinsInitialWindow(for: associationReason)
@@ -123,7 +128,9 @@ struct AccessibilityWindowDiscovery {
                     index: index,
                     frame: frame,
                     isFocused: focusedWindow.map { CFEqual($0, window) } ?? false,
-                    isMain: mainWindow.map { CFEqual($0, window) } ?? false
+                    isMain: mainWindow.map { CFEqual($0, window) } ?? false,
+                    matchedSurfaceHasAudioIndicator: surfaceAssignments[index]
+                        .flatMap { surfaceByID[$0]?.isPlayingAudio } ?? false
                 )
                 // Safari may expose AX windows from inactive Spaces. For a
                 // helper route, require a matching on-screen CG surface when
@@ -142,7 +149,8 @@ struct AccessibilityWindowDiscovery {
             preferredWindowIdentifier: preferredWindowIdentifier,
             preferredRendererPID: preferredRendererPID,
             allowsUnverifiedFullscreenPresentation:
-                allowsUnverifiedFullscreenPresentation
+                allowsUnverifiedFullscreenPresentation,
+            allowsMediaIndicatorSelection: allowsMediaIndicatorSelection
         ) == nil {
             // Safari's HTML video fullscreen surface is visible at Core
             // Graphics layer 0 but is not consistently exposed as an
@@ -179,7 +187,8 @@ struct AccessibilityWindowDiscovery {
             preferredWindowIdentifier: preferredWindowIdentifier,
             preferredRendererPID: preferredRendererPID,
             allowsUnverifiedFullscreenPresentation:
-                allowsUnverifiedFullscreenPresentation
+                allowsUnverifiedFullscreenPresentation,
+            allowsMediaIndicatorSelection: allowsMediaIndicatorSelection
         )
         guard let selection else {
             return WindowDisplayEvidence(
@@ -317,6 +326,7 @@ struct AccessibilityWindowDiscovery {
                   frame.height > 0 else {
                 return nil
             }
+            let name = info[kCGWindowName as String] as? String
             return WindowCandidateSnapshot(
                 stableIdentifier: "cg:\(number.uint32Value)",
                 frame: frame,
@@ -325,7 +335,8 @@ struct AccessibilityWindowDiscovery {
                 isMinimized: false,
                 isNormalWindow: true,
                 frontToBackIndex: index,
-                isSurfaceOnly: true
+                isSurfaceOnly: true,
+                isPlayingAudio: Self.titleIndicatesPlayingAudio(name)
             )
         }
     }
@@ -371,6 +382,28 @@ struct AccessibilityWindowDiscovery {
         }
     }
 
+    /// Detects the playback marker browsers add to the window title while
+    /// a tab is producing audio. Helium/Chromium on macOS append a localized
+    /// "playing audio" phrase to the accessibility title (for example
+    /// `… - 正在播放音频 - Helium` / `… - Playing audio - Helium`) and a
+    /// speaker emoji to the Core Graphics window name.
+    static func titleIndicatesPlayingAudio(_ title: String?) -> Bool {
+        guard let title, !title.isEmpty else { return false }
+        if title.contains("🔊") || title.contains("🔈") || title.contains("🔉") {
+            return true
+        }
+        if title.contains("正在播放音频") || title.contains("正在播放") {
+            return true
+        }
+        let lowercased = title.lowercased()
+        if lowercased.contains("playing audio")
+            || lowercased.contains("audio playing")
+            || lowercased.contains("now playing") {
+            return true
+        }
+        return false
+    }
+
     private func candidate(
         from window: AXUIElement,
         processPID: pid_t,
@@ -378,12 +411,16 @@ struct AccessibilityWindowDiscovery {
         index: Int,
         frame: CGRect,
         isFocused: Bool,
-        isMain: Bool
+        isMain: Bool,
+        matchedSurfaceHasAudioIndicator: Bool = false
     ) -> WindowCandidateSnapshot? {
         let role = stringAttribute(window, kAXRoleAttribute as CFString)
         let subrole = stringAttribute(window, kAXSubroleAttribute as CFString)
         let isNormalWindow = role == (kAXWindowRole as String)
             && (subrole == nil || subrole == (kAXStandardWindowSubrole as String))
+        let title = stringAttribute(window, kAXTitleAttribute as CFString)
+        let isPlayingAudio = matchedSurfaceHasAudioIndicator
+            || Self.titleIndicatesPlayingAudio(title)
         // The renderer-PID walk descends the window's AX children with
         // several XPC attribute reads per node. Cache it briefly per window;
         // AX events invalidate the cache on tab/window structural changes.
@@ -402,7 +439,8 @@ struct AccessibilityWindowDiscovery {
             frontToBackIndex: index,
             isFullscreen: boolAttribute(window, "AXFullScreen" as CFString)
                 ?? false,
-            webViewProcessID: chrome.webViewProcessID
+            webViewProcessID: chrome.webViewProcessID,
+            isPlayingAudio: isPlayingAudio
         )
     }
 
