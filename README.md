@@ -56,7 +56,7 @@ AudioOrbit 只有 Safari 和部分 WebKit 辅助进程能通过「渲染进程 P
 ### 4. 独立分发，避免被上游自动更新覆盖
 
 - 移除 Sparkle 依赖、上游 appcast 地址与 EdDSA 公钥；
-- 不再后台检查更新，社区版不会被上游版本替换；
+- 不再后台检查更新，本构建不会被上游版本替换；
 - 更新改为通过本仓库的 GitHub Releases 手动下载；
 - 菜单栏右键新增「GitHub Releases…」，设置 → 关于页提供 Releases 链接。
 
