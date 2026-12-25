@@ -10,16 +10,14 @@ on:
 permissions:
   contents: read
 
-env:
-  DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
-
 jobs:
   test:
-    runs-on: xcode-27
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
       - name: Show Xcode and macOS SDK versions
         run: |
+          xcode-select -p
           xcodebuild -version
           xcrun --sdk macosx --show-sdk-version
       - name: Test desktop runner assertions and local fixture server
@@ -40,12 +38,13 @@ jobs:
 
   build:
     needs: test
-    runs-on: xcode-27
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
 
       - name: Show Xcode and macOS SDK versions
         run: |
+          xcode-select -p
           xcodebuild -version
           xcrun --sdk macosx --show-sdk-version
 
@@ -92,7 +91,7 @@ jobs:
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [test, build]
-    runs-on: xcode-27
+    runs-on: macos-26
     permissions:
       contents: write
     steps:
