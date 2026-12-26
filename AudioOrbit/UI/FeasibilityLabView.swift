@@ -5,7 +5,7 @@ import SwiftUI
 struct AudioOrbitSettingsView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var updateManager: UpdateManager
-    @State private var displayPendingRemoval: DisplayMappingRow?
+    @ZQState private var displayPendingRemoval: DisplayMappingRow?
 
     private let releasesURL = URL(
         string: "https://github.com/lokiand0628/AudioOrbit/releases"

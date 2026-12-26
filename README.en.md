@@ -56,28 +56,27 @@ Sparkle, the upstream appcast URL and EdDSA public key are removed so an upstrea
 
 Requires macOS 14.2 or later.
 
-## Build and test
+## Local CI (default)
 
-Requires Xcode 27.
+Daily checks, tests, packaging and releases run locally and do not consume GitHub Actions minutes. `.github/workflows/ci.yml` is kept for manual `workflow_dispatch` only and never triggers on push/tag.
 
 ```sh
-python3 -m unittest discover -s tools/e2e/tests -v
+# Secret scan + Python tool tests + Swift unit tests + Release build + verify + ZIP/SHA-256
+bash scripts/local_ci.sh
 
-TEST_INFO_PLIST="$TMPDIR/AudioOrbit-TestHost-Info.plist"
-cp Config/Info.plist "$TEST_INFO_PLIST"
-plutil -replace LSMultipleInstancesProhibited -bool NO "$TEST_INFO_PLIST"
-xcodebuild \
-  -project AudioOrbit.xcodeproj \
-  -scheme AudioOrbit \
-  -configuration Debug \
-  -destination 'platform=macOS' \
-  INFOPLIST_FILE="$TEST_INFO_PLIST" \
-  test
+bash scripts/local_ci.sh --tests-only
+bash scripts/local_ci.sh --build-only
+bash scripts/local_ci.sh --install   # replace /Applications/AudioOrbit.app and relaunch
 
-./scripts/build-release.sh
+# Publish current version from the local build (tag + GitHub Release via API)
+bash scripts/publish-release.sh
 ```
 
-CI (`.github/workflows/ci.yml`) runs tests and uploads the `AudioOrbit-macOS` artifact on every push/PR; `v*` tags publish a GitHub Release after tests pass.
+Enable the pre-push hook with `git config core.hooksPath .githooks`. The hook runs `scripts/local_ci.sh`; bypass once with `SKIP_LOCAL_CI=1 git push`.
+
+With full Xcode the script uses `xcodebuild test/build`; with Command Line Tools only it falls back to `swiftc + clang + a local XCTest shim` to run the same unit tests and build the Release app. The local fallback uses the `ZQState` alias in `AudioOrbit/Platform/SwiftUICompat.swift` and `Config/Resources/AppIcon.icns`.
+
+Requires macOS 14.2 or later.
 
 ## Documentation
 

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ "${SKIP_LOCAL_CI:-0}" == "1" ]]; then
+  echo "SKIP_LOCAL_CI=1 set; skipping local CI pre-push checks."
+  exit 0
+fi
+
+ROOT="$(git rev-parse --show-toplevel)"
+if [[ -x "$ROOT/scripts/local_ci.sh" ]]; then
+  exec bash "$ROOT/scripts/local_ci.sh"
+fi
+exit 0

@@ -1,93 +1,19 @@
-name: AudioOrbit CI
+name: AudioOrbit CI (manual)
 
+# Daily validation, build and release packaging run locally via
+# `bash scripts/local_ci.sh` (see README). This cloud workflow is kept only
+# for on-demand manual dispatch and never triggers on push/tag.
 on:
-  push:
-    branches: ['**']
-    tags: ['v*']
-  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  test-and-build:
-    runs-on: macos-26-xlarge
+  local-ci:
+    runs-on: macos-26
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-
-      - name: Show Xcode and macOS SDK versions
-        run: |
-          xcode-select -p
-          xcodebuild -version
-          xcrun --sdk macosx --show-sdk-version
-
-      - name: Test desktop runner assertions and local fixture server
-        run: python3 -m unittest discover -s tools/e2e/tests -v
-
-      - name: Build and test
-        run: |
-          TEST_INFO_PLIST="$RUNNER_TEMP/AudioOrbit-TestHost-Info.plist"
-          cp Config/Info.plist "$TEST_INFO_PLIST"
-          plutil -replace LSMultipleInstancesProhibited -bool NO "$TEST_INFO_PLIST"
-          xcodebuild \
-            -project AudioOrbit.xcodeproj \
-            -scheme AudioOrbit \
-            -configuration Debug \
-            -destination 'platform=macOS' \
-            -derivedDataPath "$RUNNER_TEMP/AudioOrbitDerivedData" \
-            INFOPLIST_FILE="$TEST_INFO_PLIST" \
-            test
-
-      - name: Build release application (ad-hoc signed)
-        run: |
-          xcodebuild build \
-            -project AudioOrbit.xcodeproj \
-            -scheme AudioOrbit \
-            -configuration Release \
-            -destination 'platform=macOS' \
-            -derivedDataPath "$RUNNER_TEMP/AudioOrbitDerivedData" \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="-" \
-            DEVELOPMENT_TEAM="" \
-            CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
-            MARKETING_VERSION=0.6.1 \
-            CURRENT_PROJECT_VERSION=31
-
-      - name: Verify bundle and localizations
-        run: |
-          APP_PATH="$RUNNER_TEMP/AudioOrbitDerivedData/Build/Products/Release/AudioOrbit.app"
-          test -d "$APP_PATH"
-          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
-          echo "=== Designated requirement ==="
-          codesign -d -r- "$APP_PATH" 2>&1
-          echo "=== Bundle resources ==="
-          find "$APP_PATH/Contents/Resources" -maxdepth 3 -type f | sort || true
-          test -f "$APP_PATH/Contents/Resources/zh-Hans.lproj/Localizable.strings"
-          plutil -p "$APP_PATH/Contents/Info.plist"
-          mkdir -p build
-          ditto -c -k --keepParent "$APP_PATH" build/AudioOrbit-macOS.zip
-          shasum -a 256 build/AudioOrbit-macOS.zip | tee build/AudioOrbit-macOS.zip.sha256
-          mkdir -p build/app
-          cp -R "$APP_PATH" build/app/
-
-      - name: Upload application artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: AudioOrbit-macOS
-          path: |
-            build/AudioOrbit-macOS.zip
-            build/AudioOrbit-macOS.zip.sha256
-            build/app/AudioOrbit.app
-
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" \
-            build/AudioOrbit-macOS.zip \
-            build/AudioOrbit-macOS.zip.sha256 \
-            --verify-tag \
-            --generate-notes \
-            --title "AudioOrbit $GITHUB_REF_NAME"
+      - name: Run local CI script
+        run: bash scripts/local_ci.sh

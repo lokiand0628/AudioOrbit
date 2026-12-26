@@ -4,9 +4,9 @@ import SwiftUI
 struct MenuBarView: View {
     @ObservedObject var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isVolumeExpanded = false
-    @State private var headerHeight: CGFloat = 0
-    @State private var bottomControlsHeight: CGFloat = 0
+    @ZQState private var isVolumeExpanded = false
+    @ZQState private var headerHeight: CGFloat = 0
+    @ZQState private var bottomControlsHeight: CGFloat = 0
 
     private var volumeDevices: [AudioDeviceSnapshot] {
         model.devices.filter { $0.isAlive && $0.isVolumeSettable && $0.volumeScalar != nil }

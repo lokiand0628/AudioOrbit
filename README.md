@@ -90,35 +90,36 @@ AudioOrbit 只有 Safari 和部分 WebKit 辅助进程能通过「渲染进程 P
 
 ---
 
-## 从源码构建与测试
+## 本地 CI（默认方式）
 
-需要 Xcode 27（项目使用 macOS 27 SDK 与 Swift 6.4 工具链）。
+日常校验、测试、打包与发布都在本地完成，不依赖 GitHub Actions 额度；`.github/workflows/ci.yml` 仅保留手动 `workflow_dispatch` 备用，不会在 push/tag 时自动运行。
 
 ```sh
-# 单元测试 + E2E 工具测试
-python3 -m unittest discover -s tools/e2e/tests -v
+# 一键本地 CI：密钥扫描 + Python 工具测试 + Swift 单元测试 + Release 构建 + 校验 + ZIP/SHA-256
+bash scripts/local_ci.sh
 
-TEST_INFO_PLIST="$TMPDIR/AudioOrbit-TestHost-Info.plist"
-cp Config/Info.plist "$TEST_INFO_PLIST"
-plutil -replace LSMultipleInstancesProhibited -bool NO "$TEST_INFO_PLIST"
-xcodebuild \
-  -project AudioOrbit.xcodeproj \
-  -scheme AudioOrbit \
-  -configuration Debug \
-  -destination 'platform=macOS' \
-  INFOPLIST_FILE="$TEST_INFO_PLIST" \
-  test
+# 只跑测试 / 只构建
+bash scripts/local_ci.sh --tests-only
+bash scripts/local_ci.sh --build-only
 
-# 本地打一个 ad-hoc 签名的发布包
-./scripts/build-release.sh
+# 构建并替换 /Applications/AudioOrbit.app 后重启
+bash scripts/local_ci.sh --install
+
+# 用 build/AudioOrbit.app 发布当前版本（创建/推送 tag + GitHub Release）
+bash scripts/publish-release.sh
 ```
 
-GitHub Actions（`.github/workflows/ci.yml`）：
+- 启用提交前检查（已在本仓库配置）：
+  ```sh
+  git config core.hooksPath .githooks
+  ```
+  之后 `git push` 会自动运行 `scripts/local_ci.sh`；临时跳过用 `SKIP_LOCAL_CI=1 git push`。
+- 本机有完整 Xcode 时，脚本使用 `xcodebuild test/build`；只有 Command Line Tools 时，脚本会回退到 `swiftc + clang + XCTest shim` 在本地完成同样的 82 个单元测试和 Release 构建。
+- 本地回退构建使用 `AudioOrbit/Platform/SwiftUICompat.swift` 的 `ZQState` 别名绕过 Command Line Tools 缺少 `SwiftUIMacros` 插件的问题，并使用 `Config/Resources/AppIcon.icns`。
+- 本地构建统一使用稳定的 ad-hoc designated requirement（`identifier + AudioOrbitLocalDevelopmentIdentity`），覆盖升级不丢辅助功能授权。
+- 其它原有脚本仍可使用：`scripts/build-release.sh` 等价于 `local_ci.sh --build-only`。
 
-- 每次 push / PR：运行全部测试，并上传 `AudioOrbit-macOS` 构建产物；
-- 推送 `v*` 标签：在测试通过后创建 GitHub Release（ZIP + SHA-256）。
-
----
+系统要求：macOS 14.2 或更高版本。
 
 ## 目录与文档
 
