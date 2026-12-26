@@ -37,8 +37,8 @@ PY
 if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
   git tag -a "$TAG" -m "AudioOrbit $VERSION"
 fi
-git push origin HEAD
-git push origin "refs/tags/$TAG"
+SKIP_LOCAL_CI=1 git push origin HEAD
+SKIP_LOCAL_CI=1 git push origin "refs/tags/$TAG"
 
 if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
   gh release edit "$TAG" --repo "$REPO" --title "AudioOrbit $VERSION" --notes-file "$NOTES"
